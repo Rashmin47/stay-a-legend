@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ClueData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/clue_data.gd" id="1_clue"]
+
+[resource]
+script = ExtResource("1_clue")
+id = &"fur"
+name_key = &"clue_fur_name"
+blur = 0.8
+believability = 0.6
+proof_risk = 6.0
+legend_gain = 4.0
+lifetime_s = 45.0
+stamina_cost = 10.0
+cooldown_s = 8.0
+heard_radius_px = 0.0

@@ -132,7 +132,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [ ] **M2 PLAYTEST:** Can you always tell why you were caught? Tune the BalanceData numbers.
 
 ## M3 Legend
-- [ ] **T21 ClueData and 3 clues** · CHEAP ∥
+- [x] **T21 ClueData and 3 clues** · CHEAP ∥
   - Files: `data/clue_data.gd`, `content/clues/fur.tres`, `content/clues/footprint.tres`, `content/clues/howl.tres`
   - Test: Fur is blurry and low risk. Footprint is clear and high risk. Howl has `heard_radius_px` 300 and `proof_risk` 0.
 - [ ] **T22 Plant clue** · STRONG
