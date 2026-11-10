@@ -52,3 +52,27 @@ func test_cone_query_respects_range_and_angle() -> void:
 	assert_eq(seen.size(), 1)
 	assert_true(seen[0].position.x > 80.0 and seen[0].position.x < 120.0, "only the print ahead")
 	layer.free()
+
+
+func test_strongest_unreported_skips_faint_and_reported() -> void:
+	var layer: FootprintLayer = _layer()
+	layer.add_print(Vector2(100, 0), 0.2)  # too faint
+	layer.add_print(Vector2(400, 0), 1.0)  # separate trail, strongest
+	var half_angle: float = deg_to_rad(35.0)
+	var best: FootprintLayer.Footprint = layer.strongest_unreported_in_cone(Vector2.ZERO, Vector2.RIGHT, 500.0, half_angle, 0.25)
+	assert_true(best != null and best.position.x > 380.0, "strong print found")
+	assert_eq(layer.report_trail(best.position, 30.0), 1, "first report counts")
+	assert_eq(layer.report_trail(best.position, 30.0), 0, "second report finds nothing new")
+	assert_true(layer.strongest_unreported_in_cone(Vector2.ZERO, Vector2.RIGHT, 500.0, half_angle, 0.25) == null,
+			"reported and faint prints are ignored")
+	layer.free()
+
+
+func test_report_trail_follows_connected_prints_only() -> void:
+	var layer: FootprintLayer = _layer()
+	for i: int in 8:
+		layer.add_print(Vector2(0, i * 28), 1.0)  # one connected line, 196 px long
+	layer.add_print(Vector2(150, 0), 1.0)  # separate print, not chained
+	assert_eq(layer.report_trail(Vector2(0, 0), 200.0), 8, "whole line, not the loose print")
+	assert_eq(layer.report_trail(Vector2(150, 0), 200.0), 1, "loose print is its own trail")
+	layer.free()

@@ -29,6 +29,15 @@ extends Resource
 @export var track_lifetime_s: float = 30.0
 @export var erase_time_s: float = 1.5
 @export var erase_radius_px: float = 72.0
+## Visitors spot prints within this fraction of their vision range.
+@export_range(0.0, 1.0) var track_sight_mult: float = 0.8
+## Prints weaker than this (depth x fade) are ignored. 0.35: sneak prints (0.3) are never
+## readable, walk prints for ~13 s, sprint prints for ~26 s.
+@export_range(0.0, 1.0) var track_min_strength: float = 0.35
+## Notice per second from a print of strength 1, before curiosity (0.5 + curiosity).
+@export var track_exposure: float = 1.2
+## A find reports the connected trail of prints up to this far away (one Proof per trail).
+@export var track_report_radius_px: float = 200.0
 
 @export_group("Detection")
 @export var notice_time_s: float = 1.2

@@ -13,6 +13,8 @@ class Footprint:
 	var depth: float
 	var lifetime: float
 	var age: float = 0.0
+	## True once a visitor has found and reported these prints (no Proof twice).
+	var reported: bool = false
 
 	func strength() -> float:
 		return depth * clampf(1.0 - age / lifetime, 0.0, 1.0)
@@ -39,6 +41,8 @@ const LIFETIME_BASE: float = 0.5
 const LIFETIME_PER_DEPTH: float = 0.85
 ## Left and right feet sit this far either side of the walking line.
 const FOOT_SIDE_OFFSET: float = 9.0
+## Prints closer than this count as one trail when a visitor reports them.
+const TRAIL_LINK_PX: float = 48.0
 ## Prints further apart than this start a new trail (direction is not inherited).
 const TRAIL_GAP_PX: float = 80.0
 const MAX_ALPHA: float = 0.6
@@ -118,6 +122,44 @@ func erase_in_radius(center: Vector2, radius: float) -> int:
 	_prints = kept
 	queue_redraw()
 	return found.size()
+
+
+## Marks the trail of prints found at `center` as reported: every print chained to it
+## (each within TRAIL_LINK_PX of the next), up to `max_radius` away. Returns how many prints
+## were newly reported (0 = nothing there, e.g. erased).
+func report_trail(center: Vector2, max_radius: float) -> int:
+	var pool: Array[Footprint] = get_in_radius(center, max_radius)
+	var frontier: Array[Footprint] = []
+	for footprint: Footprint in pool:
+		if footprint.position.distance_to(center) <= TRAIL_LINK_PX:
+			frontier.append(footprint)
+	var newly_reported: int = 0
+	var visited: Dictionary[Footprint, bool] = {}
+	while not frontier.is_empty():
+		var current: Footprint = frontier.pop_back()
+		if visited.has(current):
+			continue
+		visited[current] = true
+		if not current.reported:
+			current.reported = true
+			newly_reported += 1
+		for other: Footprint in pool:
+			if not visited.has(other) and other.position.distance_to(current.position) <= TRAIL_LINK_PX:
+				frontier.append(other)
+	return newly_reported
+
+
+## Strongest unreported print inside a cone at or above `min_strength`, or null.
+## Line of sight is NOT checked here.
+func strongest_unreported_in_cone(origin: Vector2, facing: Vector2, cone_range: float,
+		half_angle: float, min_strength: float) -> Footprint:
+	var best: Footprint = null
+	for footprint: Footprint in get_in_cone(origin, facing, cone_range, half_angle):
+		if footprint.reported or footprint.strength() < min_strength:
+			continue
+		if best == null or footprint.strength() > best.strength():
+			best = footprint
+	return best
 
 
 ## Prints inside a vision cone. `half_angle` in radians, `facing` need not be normalized.

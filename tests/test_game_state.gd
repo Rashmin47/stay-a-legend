@@ -62,3 +62,12 @@ func test_caught_photo_adds_proof_scaled_by_power() -> void:
 	assert_near(state.proof, 25.0, 0.001, "blurry photo adds nothing")
 	visitor.free()
 	state.free()
+
+
+func test_found_tracks_add_small_proof_other_kinds_none() -> void:
+	var state: Node = _new_state()
+	state._on_visitor_noticed(null, &"track", Vector2.ZERO)
+	assert_near(state.proof, 4.0, 0.001, "proof_per_track at power 1")
+	state._on_visitor_noticed(null, &"yeti", Vector2.ZERO)
+	assert_near(state.proof, 4.0, 0.001, "noticing the Yeti itself adds nothing until a photo")
+	state.free()

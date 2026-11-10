@@ -29,6 +29,9 @@ const FLASH_FADE_S: float = 0.35
 const CAUGHT_SHAKE: float = 6.0
 const CAUGHT_SHAKE_S: float = 0.25
 const LEAVING_CONE_OPACITY_MULT: float = 0.35
+## Feedback when a visitor finds prints: a little hop, then it studies them for a moment.
+const TRACK_HOP_PX: float = 8.0
+const TRACK_LOOK_S: float = 0.8
 
 @export var data: VisitorData
 
@@ -46,6 +49,11 @@ var _target_hidden: bool = false
 var _last_seen_pos: Vector2 = Vector2.ZERO
 var _investigate_target: Vector2 = Vector2.ZERO
 var _investigate_time: float = 0.0
+## &"yeti" (walk to last sighting) or &"track" (walk to prints and inspect them).
+var _investigate_kind: StringName = &"yeti"
+var _track_spot: Vector2 = Vector2.ZERO
+var _inspected: bool = false
+var _footprints: FootprintLayer
 var _scan_timer: Timer
 ## One-shot: wind-up (ALARMED) and the hold after the shutter (PHOTOGRAPH).
 var _state_timer: Timer
@@ -63,11 +71,12 @@ var _leaving: bool = false
 @onready var _cone: VisionCone = $VisionCone
 
 
-## `target` is the Yeti this visitor looks for.
-func setup(trail: Trail, visitor_data: VisitorData, target: Yeti) -> void:
+## `target` is the Yeti this visitor looks for; `footprints` lets it spot tracks.
+func setup(trail: Trail, visitor_data: VisitorData, target: Yeti, footprints: FootprintLayer = null) -> void:
 	_trail = trail
 	data = visitor_data
 	_target = target
+	_footprints = footprints
 
 
 func _ready() -> void:
@@ -119,8 +128,12 @@ func set_state(new_state: State) -> void:
 	match state:
 		State.INVESTIGATE:
 			_investigate_time = 0.0
-			_investigate_target = _clamped_target(_last_seen_pos, balance.investigate_max_px)
-			EventBus.visitor_noticed.emit(self, &"yeti", _last_seen_pos)
+			_inspected = false
+			if _investigate_kind == &"track":
+				_investigate_target = _clamped_target(_track_spot, balance.investigate_max_px)
+			else:
+				_investigate_target = _clamped_target(_last_seen_pos, balance.investigate_max_px)
+				EventBus.visitor_noticed.emit(self, &"yeti", _last_seen_pos)
 		State.ALARMED:
 			velocity = Vector2.ZERO
 			_state_timer.start(balance.photo_windup_s)
@@ -147,13 +160,32 @@ func _walk_out() -> void:
 		_despawn()
 
 
-## Walks toward the last sighting, then looks around until giving up.
+## Walks toward the last sighting (or the prints), then looks around until giving up.
 func _investigate_step(delta: float) -> void:
 	_investigate_time += delta
 	if _investigate_time >= GameState.balance.investigate_give_up_s:
 		set_state(State.WALK_TRAIL)
 		return
-	_move_toward(_investigate_target)
+	var arrived: bool = _move_toward(_investigate_target)
+	if arrived and _investigate_kind == &"track" and not _inspected:
+		_inspect_tracks()
+
+
+## At the prints: if they are still there, report them (Proof via GameState) with a hop.
+## Erased or faded prints: nothing to report. Either way, linger briefly, then go back.
+func _inspect_tracks() -> void:
+	var balance: BalanceData = GameState.balance
+	_inspected = true
+	var found: int = 0
+	if _footprints != null:
+		found = _footprints.report_trail(_investigate_target, balance.track_report_radius_px)
+	if found > 0:
+		EventBus.visitor_noticed.emit(self, &"track", _investigate_target)
+		var hop: Tween = create_tween()
+		hop.tween_property(_body, "position:y", -TRACK_HOP_PX, 0.1)
+		hop.tween_property(_body, "position:y", 0.0, 0.12)
+	# Look at the spot for TRACK_LOOK_S, then the give-up timer sends it back to the trail.
+	_investigate_time = maxf(_investigate_time, balance.investigate_give_up_s - TRACK_LOOK_S)
 
 
 ## Stands still facing the last sighting; the jitter and ring show the countdown.
@@ -239,8 +271,18 @@ func _scan() -> void:
 	if seen_exposure > 0.0:
 		_last_seen_pos = _target.global_position
 		EventBus.yeti_in_view.emit(self)
-	notice = VisionCone.notice_step(notice, seen_exposure, balance.scan_interval_s,
-			balance.notice_time_s * data.notice_time_mult, balance.notice_decay_per_s)
+	var notice_time: float = balance.notice_time_s * data.notice_time_mult
+	var track_exposure: float = 0.0
+	if seen_exposure <= 0.0 and state == State.WALK_TRAIL:
+		track_exposure = _track_exposure(balance)
+	if track_exposure > 0.0:
+		# Tracks raise curiosity only up to "?": they never trigger a photo on their own.
+		var raised: float = VisionCone.notice_step(notice, track_exposure, balance.scan_interval_s,
+				notice_time, balance.notice_decay_per_s)
+		notice = minf(raised, maxf(notice, balance.investigate_at))
+	else:
+		notice = VisionCone.notice_step(notice, seen_exposure, balance.scan_interval_s,
+				notice_time, balance.notice_decay_per_s)
 	_cone.notice = notice
 	if not is_equal_approx(old_notice, notice):
 		queue_redraw()
@@ -253,9 +295,25 @@ func _react_to_notice(seen_now: bool, balance: BalanceData) -> void:
 			if notice >= 1.0:
 				set_state(State.ALARMED)
 			elif state == State.WALK_TRAIL and notice >= balance.investigate_at:
+				_investigate_kind = &"yeti" if seen_now else &"track"
 				set_state(State.INVESTIGATE)
 			elif state == State.INVESTIGATE and seen_now:
+				_investigate_kind = &"yeti"
 				_investigate_target = _clamped_target(_last_seen_pos, balance.investigate_max_px)
+
+
+## Notice per second from the strongest unreported print in sight (0 if none).
+func _track_exposure(balance: BalanceData) -> float:
+	if _footprints == null:
+		return 0.0
+	var eye: Vector2 = _cone.global_position
+	var footprint: FootprintLayer.Footprint = _footprints.strongest_unreported_in_cone(eye,
+			_cone.get_facing(), _cone.cone_range * balance.track_sight_mult, _cone.half_angle,
+			balance.track_min_strength)
+	if footprint == null or _cone.is_blocked(eye, footprint.position):
+		return 0.0
+	_track_spot = footprint.position
+	return footprint.strength() * balance.track_exposure * (0.5 + data.curiosity)
 
 
 ## Exposure per second if the Yeti is visible right now, else 0.

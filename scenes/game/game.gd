@@ -12,6 +12,7 @@ var _region: Region
 var _visitors: Node2D
 
 @onready var _yeti: Yeti = $Yeti
+@onready var _footprints: FootprintLayer = $FootprintLayer
 @onready var _camera: Camera2D = $Yeti/Camera2D
 
 
@@ -34,7 +35,7 @@ func spawn_visitor(visitor_data: VisitorData, trail_index: int = 0) -> Visitor:
 		push_error("Game: region has no trail %d" % trail_index)
 		return null
 	var visitor: Visitor = VISITOR_SCENE.instantiate() as Visitor
-	visitor.setup(trails[trail_index] as Trail, visitor_data, _yeti)
+	visitor.setup(trails[trail_index] as Trail, visitor_data, _yeti, _footprints)
 	_visitors.add_child(visitor)
 	return visitor
 

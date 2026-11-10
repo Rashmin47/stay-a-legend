@@ -29,6 +29,7 @@ func _ready() -> void:
 	EventBus.legend_changed.connect(_on_legend_changed)
 	EventBus.photo_taken.connect(_on_photo_taken)
 	EventBus.yeti_in_view.connect(_on_yeti_in_view)
+	EventBus.visitor_noticed.connect(_on_visitor_noticed)
 	var decay_timer: Timer = Timer.new()
 	decay_timer.wait_time = 1.0
 	decay_timer.autostart = true
@@ -91,10 +92,19 @@ func _on_photo_taken(visitor: Node2D, caught: bool, _pos: Vector2) -> void:
 	_unseen_s = 0.0
 	if not caught:
 		return
-	# Read `data` generically: naming the Visitor class here would compile scene code into the autoload.
+	add_proof(balance.proof_per_sighting * _proof_power(visitor), &"photo")
+
+
+## A visitor found real prints (T17, ASSUMPTION A5): small Proof.
+func _on_visitor_noticed(visitor: Node2D, kind: StringName, _pos: Vector2) -> void:
+	if kind == &"track":
+		add_proof(balance.proof_per_track * _proof_power(visitor), &"tracks")
+
+
+## Reads `data` generically: naming the Visitor class here would compile scene code into the autoload.
+func _proof_power(visitor: Node2D) -> float:
 	var visitor_data: VisitorData = visitor.get(&"data") as VisitorData if visitor != null else null
-	var power: float = visitor_data.proof_power if visitor_data != null else 1.0
-	add_proof(balance.proof_per_sighting * power, &"photo")
+	return visitor_data.proof_power if visitor_data != null else 1.0
 
 
 func _on_legend_changed(value: float) -> void:
