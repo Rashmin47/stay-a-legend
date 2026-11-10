@@ -22,6 +22,7 @@ Docs (read only the section you need, never the whole file by default):
 ## Architecture
 
 Renderer: Compatibility (OpenGL). Targets: desktop, Android, Web. Do not use Forward+/Mobile-only features (compute shaders, volumetric fog, SDFGI, 2D MSAA, CompositorEffects).
+Assets: read assets/ASSETS.md for what exists. Do not open image files unless I ask. Never edit .import files or anything in .godot/. Use paths from the manifest (res://assets/...). If an asset is missing, create a placeholder (simple colored shape) at the final filename so the real art can replace it later without code changes.
 
 - One scene, one job. Signals up, calls down.
 - Global events through `EventBus` autoload. Allowed autoloads: `GameState`, `EventBus`, `RumorSystem`, `AudioManager`. Ask before adding more.
@@ -40,6 +41,7 @@ Renderer: Compatibility (OpenGL). Targets: desktop, Android, Web. Do not use For
 ```
 tools/check.sh
 ```
+
 (Imports, runs the main scene headless, loads every script/scene/resource, runs `tests/test_*.gd`. Exits 1 on any error or warning.)
 
 Fix every error and warning you introduced. If you cannot run it, say so and list manual tests.

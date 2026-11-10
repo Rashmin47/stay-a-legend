@@ -33,7 +33,7 @@ opencode needs T01 first: it creates `AGENTS.md` and the git repo.
 | 3 | T03 EventBus and GameState | T12 VisitorData, T21 ClueData, T33 PerkData (data only) | T02 merged |
 | 4 | T05 Yeti movement | T04 Input and BalanceData | T03 merged |
 | 5 | T08 Footprints | T06 Langtang greybox | T05 merged |
-| 6 | T23 RumorGraph (pure logic) | T07 → T09 → T10 → T11, one commit each | T08 merged |
+| 6 | T23 RumorGraph (pure logic) | T05b → T07 → T09 → T10 → T11, one commit each | T08 merged |
 | 7 | T13 → T18 (visitor AI, Proof) | T19 Debug overlay, then T28 RegionData | T11 merged |
 
 Merge opencode's branch into main after each green `check.sh`: `git merge opencode`.
@@ -68,6 +68,15 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/game/game.tscn`, `scenes/game/game.gd`, `scenes/player/yeti.tscn`, `scenes/player/yeti.gd` (plus a 1-line edit in main.gd)
   - Do: CharacterBody2D with walk, sneak (Shift) and sprint (Space) speeds from BalanceData. Placeholder: Yeti Fur blob with Outline Ink. Smoothed Camera2D.
   - Test: Run → WASD moves the blob; Shift is slow, Space is fast; the camera follows smoothly.
+- [ ] **T05b Yeti sprite art** · CHEAP
+  - Files: `scenes/player/yeti.gd`, `scenes/player/yeti.tscn`
+  - Read: `assets/ASSETS.md`. Do not open the images.
+  - Do:
+    - Add a `Sprite2D` "Body" at scale 0.5 with its feet on the origin (`offset.y = -texture height / 2`).
+    - `@export` the idle and sneak textures, set in the .tscn. Show the sneak texture in SNEAK mode, otherwise idle.
+    - `flip_h` from `facing.x`, with a `SPRITE_FACES_RIGHT` constant to correct it if the art faces the other way.
+    - Move the bob and squash onto the Sprite. Keep the shadow ellipse. Remove the blob and eye drawing.
+  - Test: Run → the Yeti art is about 96 px tall and stands on its shadow. Shift swaps to the crouched pose. Walking left and right flips it.
 - [ ] **T06 Langtang greybox map** · CHEAP ✋
   - Files: `scenes/regions/region.gd`, `scenes/regions/langtang.tscn`, `scenes/game/game.gd`
   - Do: 2560x1440 snow ground, boundary walls, camera limits from region bounds, and `Entrances`, `Trails`, `Villages`, `Covers` holder nodes.
@@ -274,93 +283,84 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 
 ## Art and audio track (you, in parallel)
 
-**Every image prompt:** `[STYLE BLOCK from AS §9]` + ", top-down three-quarter view, seen from slightly above" (A3) + the subject below.
+**How to make art:** follow `ART_PROMPTS.md`: anchor image → character sheets → finals, always on a flat #FF00FF background.
 
-**Image rules**
-- PNG with transparency.
-- Canvas = **2x** the in-game size (A10).
-- Drop files at the exact path shown. The game picks them up automatically; until then it draws placeholder shapes.
+**Getting a file into the game**
+1. Save the raw download in `../stay-a-legend-art_source/<folder>/`, named `category_name_variant.png`. Originals stay outside the project.
+2. Cut out, trim and scale it:
+   ```
+   tools/cutout.py --height <H> --out assets/art/<folder> ../stay-a-legend-art_source/<folder>/<ref>.png <other poses...>
+   ```
+   - The first file is the reference pose; every other file gets its scale.
+   - Re-run with all poses whenever you add one.
+3. Open Godot once so it imports the file.
+4. Tell an agent: "Update assets/ASSETS.md from file names and sizes only. Do not view images."
+5. Log the prompt in `assets/SOURCES.md`.
 
-**Audio rules**
-- Formats: `.ogg` for music, `.wav` for short SFX.
-- Loops must be seamless.
-- Music and the madal layer: same BPM (ASSUMPTION: 90 BPM).
+**H** is the 2x in-game height in px; sprites are drawn at scale 0.5. Tiles and backgrounds are not cut out; resize them with `sips -Z <px> file.png`.
 
-### For M1 (needed by T05 to T11)
-| File | Canvas | Subject |
-|---|---|---|
-| `assets/art/characters/char_yeti_idle.png` | 192x192 | friendly shaggy white yeti standing, rounded silhouette, small dark eyes, thin dark outline |
-| `char_yeti_walk_01.png`, `char_yeti_walk_02.png` | 192x192 | same yeti, mid-stride, left and right foot forward |
-| `char_yeti_sneak.png` | 192x192 | same yeti crouched low, tiptoeing |
-| `assets/art/props/prop_rock_large_01.png` | 256x192 | large snow-capped boulder |
-| `prop_rock_small_01.png` | 128x96 | small snowy rock |
-| `prop_pine_01.png` | 128x192 | single snowy pine tree |
-| `prop_snowbank_01.png` | 256x128 | soft snow drift mound |
-| `assets/art/backgrounds/bg_ground_snow_tile.png` | 512x512 | seamless tileable snow ground seen from above, faint wind ripples |
-| `assets/art/vfx/vfx_footprint_yeti.png` | 64x64 | single large blue-grey footprint stamp in snow |
+**Do these in Godot, not with AI:** vision cones, glow, particles, snowflakes, rings, paper grain, footprint stamps, ?/! badges, UI panels, sky bands.
+
+### For M1
+| File (in `assets/art/`) | H | Prompt (ART_PROMPTS) | Status |
+|---|---|---|---|
+| `characters/yeti_idle.png`, `yeti_sneak.png` | 192 | §5.2 | done |
+| `props/prop_rock_01.png` (large), `prop_rock_02.png` (small), `prop_pine_01.png`, `prop_drift_01.png` | 128, 72, 192, 64 | §5.4, one sheet | |
+| `tiles/tile_snow_01.png` | 512x512 seamless | §5.6 | |
 
 Audio (`assets/audio/sfx/`, `assets/audio/amb/`): `sfx_step_sneak_01..03.wav`, `sfx_step_walk_01..03.wav`, `sfx_step_sprint_01..03.wav`, `sfx_brush_erase.wav`, `amb_wind_loop.ogg`.
 
 ### For M2
-| File | Canvas | Subject |
-|---|---|---|
-| `assets/art/visitors/visitor_trekker_walk_01.png`, `visitor_trekker_walk_02.png` | 144x144 | trekker with an orange jacket and backpack walking, cute simple proportions, thin dark outline |
-| `assets/art/ui/ui_icon_notice_question.png`, `ui_icon_notice_alert.png` | 48x48 | round badge with a question mark shape; round badge with an exclamation shape (a shape, not text) |
-| `ui_icon_proof.png` | 64x64 | simple camera icon, red |
-| `assets/art/vfx/vfx_spook_ring.png` | 256x256 | swirling snow-flurry ring |
+| File | H | Prompt | Status |
+|---|---|---|---|
+| `characters/yeti_roar.png` (re-run the cutout with `yeti_idle` first) | 192 | §5.2 | |
+| `visitors/visitor_trekker_idle.png` | 144 | §5.3 | |
+| `tiles/tile_trail_01.png` | 512x512 | §5.6 | |
+| `ui/ui_icon_proof.png` | 64 | §5.5 | |
 
 Audio: `sfx_camera_beep.wav`, `sfx_camera_click.wav`, `sfx_roar.wav`, `sfx_visitor_gasp.wav` (non-verbal), `sfx_blurry_photo.wav` (comic).
 
 ### For M3
-| File | Canvas | Subject |
-|---|---|---|
-| `assets/art/props/prop_teahouse_01.png` | 320x320 | small Himalayan tea house with warm glowing amber windows, prayer flags, snowy roof |
-| `prop_prayerflags_01.png` | 256x64 | string of five-color prayer flags (decorative) |
-| `assets/art/props/clue_fur.png`, `clue_footprint.png` | 96x96 | tuft of white fur on snow; one clear, large yeti footprint |
-| `assets/art/vfx/vfx_howl_ring.png` | 128x128 | soft echoing sound-wave rings |
-| `assets/art/ui/ui_icon_legend.png` | 64x64 | gold star or mountain emblem |
-| `ui_icon_clue_fur.png`, `ui_icon_clue_footprint.png`, `ui_icon_clue_howl.png` | 64x64 | icon versions of the three clues |
-| `ui_minimap_paper.png` | 512x288 | blank folded paper map texture, pale |
+| File | H | Prompt | Status |
+|---|---|---|---|
+| `props/prop_teahouse_01.png` | 280 | §5.4 | |
+| `props/prop_flags_01.png` | 96 | §5.4 | |
+| `clues/clue_fur.png`, `clue_footprint.png` | 96 | §5.5 | |
+| `ui/ui_icon_legend.png`, `ui_icon_clue_fur.png`, `ui_icon_clue_footprint.png`, `ui_icon_clue_howl.png` | 64 | §5.5 | |
+| `ui/ui_map_paper.png` | 512x288, no cutout | §5.6 style, plain paper | |
 
 Audio: `sfx_clue_place.wav`, `sfx_howl_low.wav`, `sfx_village_chime.wav`.
 
 ### For M4
-| File | Canvas | Subject |
-|---|---|---|
-| `visitor_photographer_walk_01.png`, `visitor_photographer_walk_02.png` | 144x144 | photographer with a teal jacket and a big camera |
-| `visitor_scientist_walk_01.png`, `visitor_scientist_walk_02.png`, `visitor_scientist_inspect.png` | 144x144 | scientist in a white coat over winter gear with a magnifier; the inspect pose is crouching |
-| `assets/art/ui/ui_perk_light_paws.png`, `ui_perk_long_lungs.png`, `ui_perk_snow_brush.png` | 128x128 | soft paw print; lungs as a frosty breath swirl; pine-branch brush |
-| `ui_sun.png`, `ui_moon.png` | 64x64 | paper-cut sun; crescent moon |
+| File | H | Prompt | Status |
+|---|---|---|---|
+| `visitors/visitor_photographer_idle.png`, `visitor_scientist_idle.png`, `visitor_scientist_inspect.png` | 144 | §5.3 | |
+| `ui/ui_perk_light_paws.png`, `ui_perk_long_lungs.png`, `ui_perk_snow_brush.png` | 128 | §5.5, set of 6 | |
+| `ui/ui_sun.png`, `ui_moon.png` | 64 | §5.5 | |
 
 Audio: `sfx_ui_click.wav`, `sfx_perk_pick.wav`, `sfx_day_win.wav`, `sfx_day_lose.wav`.
 
 ### For M5
-| File | Canvas | Subject |
-|---|---|---|
-| `assets/art/backgrounds/bg_sky.png` | 2560x1440 | soft dusk sky, flat bands |
-| `bg_far_mountains.png`, `bg_mid_mountains.png`, `bg_near_ridge.png` | 2560x600, 2560x520, 2560x400 | AS §9 mountain layer template, seamless left and right (far, mid, near) |
-| `assets/art/ui/ui_title_yeti.png` | 1024x768 | yeti peeking from behind a snowy ridge at night, tea-house lights below (no text) |
-| `assets/art/vfx/vfx_paper_grain.png` | 512x512 | tileable greyscale paper grain |
-| `vfx_snowflake.png` | 32x32 | soft round snowflake |
+| File | H | Prompt | Status |
+|---|---|---|---|
+| `backgrounds/bg_far_mountains.png`, `bg_mid_mountains.png`, `bg_near_ridge.png` | 800 (2560 wide) | §5.7, same horizon | |
+| Menu key art | — | §5.7: compose in Godot from existing sprites plus a moon prop | |
 
 Fonts (`assets/fonts/`, from Google Fonts): `Baloo2-Bold.ttf`, `Mukta-Regular.ttf`, `Mukta-SemiBold.ttf`.
 
-Music (`assets/audio/music/`): `mus_menu_theme.ogg` (bansuri and sarangi, calm), `mus_day_melody_loop.ogg`, `mus_madal_tension_loop.ogg` (same length and BPM as the melody).
+Music (`assets/audio/music/`): `mus_menu_theme.ogg`, `mus_day_melody_loop.ogg`, `mus_madal_tension_loop.ogg` (same length and BPM, ASSUMPTION: 90 BPM).
 
-### Target and Stretch (prepare when that milestone starts)
-- **M6:**
-  - `visitor_hunter_walk_01/02.png` (dark green)
-  - `visitor_influencer_walk_01/02.png` (pink, selfie stick)
-  - `sfx_phone_record.wav`
+### Target and Stretch
+- **M6:** `visitor_hunter_idle.png`, `visitor_influencer_idle.png` (144). Influencer pink: run the cutout with `--lo 100` so pink isn't keyed out. `sfx_phone_record.wav`.
 - **M7:**
-  - Annapurna: `prop_stone_wall_01.png`, `prop_bridge_01.png`
-  - Khumbu: `prop_ice_boulder_01.png`, `prop_crevasse_01.png`, `vfx_helicopter_top.png` (256x256)
-  - Mountain strip variants named `bg_far_mountains_<region>.png`
-- **M8:** 7 perk icons `ui_perk_<id>.png` (128x128).
+  - Extra Yeti poses (`yeti_hide`, `yeti_erase`, `yeti_plant`).
+  - Prop sheets from §5.4: tea house variant, flag poles, log and shrub, yak, tent, frozen pond.
+  - Region props: Annapurna `prop_stone_wall_01`, `prop_bridge_01`; Khumbu `prop_ice_boulder_01`, `prop_crevasse_01`, `prop_helicopter_01`.
+- **M8:** 7 perk icons `ui/ui_perk_<id>.png` (128).
 - **M10:**
-  - `ui_touch_stick_base.png` (256), `ui_touch_stick_knob.png` (128)
+  - `ui/ui_touch_stick_base.png` (256), `ui_touch_stick_knob.png` (128)
   - `ui_btn_action.png`, `ui_btn_clue.png`, `ui_btn_spook.png` (160)
-  - `icon_512.png`, plus Android adaptive icons `icon_fg.png` and `icon_bg.png` (432x432)
+  - App icons: `icon_512.png`, plus Android `icon_fg.png` and `icon_bg.png` (432)
 - **M11:**
-  - `visitor_drone_top.png` (192x192), `visitor_film_crew_walk_01/02.png`
+  - `visitors/visitor_drone_01.png` (128), `visitor_film_crew_idle.png` (144)
   - Mustang props: `prop_red_cliff_01.png`, `prop_chorten_ruin_01.png` (respectful, no figures)
