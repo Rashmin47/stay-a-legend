@@ -1,6 +1,13 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scenes/regions/region.gd" id="1_region"]
+[ext_resource type="Script" path="res://scenes/world/trail.gd" id="2_trail"]
+
+[sub_resource type="Curve2D" id="Curve2D_trail0"]
+_data = {
+"points": PackedVector2Array(0, 0, 0, 0, 24, 1050, 0, 0, 0, 0, 500, 980, 0, 0, 0, 0, 900, 1120, 0, 0, 0, 0, 1350, 1000, 0, 0, 0, 0, 1750, 760, 0, 0, 0, 0, 2150, 560, 0, 0, 0, 0, 2536, 420)
+}
+point_count = 7
 
 [node name="Langtang" type="Node2D"]
 script = ExtResource("1_region")
@@ -9,6 +16,10 @@ bounds = Rect2(0, 0, 2560, 1440)
 [node name="Entrances" type="Node2D" parent="."]
 
 [node name="Trails" type="Node2D" parent="."]
+
+[node name="Trail0" type="Path2D" parent="Trails"]
+curve = SubResource("Curve2D_trail0")
+script = ExtResource("2_trail")
 
 [node name="Villages" type="Node2D" parent="."]
 

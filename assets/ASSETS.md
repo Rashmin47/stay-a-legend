@@ -9,3 +9,4 @@ Update from file names and `sips -g pixelWidth -g pixelHeight <file>` only.
 |---|---|---|---|---|
 | res://assets/art/characters/yeti_idle.png | 152x192 | Player idle, walk, sprint | Feet at bottom center. Same scale as yeti_sneak | draft |
 | res://assets/art/characters/yeti_sneak.png | 206x155 | Player sneaking | Feet at bottom center. Same scale as yeti_idle | draft |
+| res://assets/art/visitors/visitor_trekker_idle.png | 96x144 | Trekker (all states) | Feet at bottom center | placeholder |

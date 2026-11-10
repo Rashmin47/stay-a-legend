@@ -1,11 +1,13 @@
-[gd_resource type="Resource" script_class="VisitorData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="VisitorData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://data/visitor_data.gd" id="1_visitor"]
+[ext_resource type="Texture2D" path="res://assets/art/visitors/visitor_trekker_idle.png" id="2_idle"]
 
 [resource]
 script = ExtResource("1_visitor")
 id = &"trekker"
 name_key = &"visitor_trekker_name"
+idle_texture = ExtResource("2_idle")
 accent = Color(1, 0.701961, 0.278431, 1)
 speed = 90.0
 vision_range = 220.0

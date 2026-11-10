@@ -7,6 +7,8 @@ extends Resource
 @export var name_key: StringName = &""
 ## Placeholder accent (ART_STYLE.md §4: one strong color each).
 @export var accent: Color = Palette.SNOW_WHITE
+## 2x art, feet at bottom center (assets/ASSETS.md).
+@export var idle_texture: Texture2D
 @export_group("Movement and sight")
 @export var speed: float = 90.0
 @export var vision_range: float = 220.0

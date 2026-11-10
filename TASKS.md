@@ -106,7 +106,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [x] **T12 VisitorData and Trekker** · CHEAP ∥
   - Files: `data/visitor_data.gd`, `content/visitors/trekker.tres`
   - Test: check.sh passes. trekker.tres uses the GD §9 numbers (220 px, 70°).
-- [ ] **T13 Trails and walking visitor** · STRONG
+- [x] **T13 Trails and walking visitor** · STRONG
   - Files: `scenes/world/trail.gd`, `scenes/visitors/visitor.tscn`, `scenes/visitors/visitor.gd`, `scenes/regions/langtang.tscn`
   - Do: Path2D trail, `WALK_TRAIL` and `LEAVE` states. F2 (debug) spawns a trekker on trail 0.
   - Test: F2 → an orange placeholder walks the trail and despawns at the exit.
