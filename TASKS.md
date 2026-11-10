@@ -50,7 +50,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
     - run_tests: loads every `.gd`, `.tscn` and `.tres`, then runs `func test_*()` in `tests/test_*.gd`.
     - Point CLAUDE.md's verify command at `tools/check.sh`.
   - Test: `tools/check.sh` prints a summary and exits 0. Add a syntax error to a temp script and it exits 1.
-- [ ] **T02 Project settings, main scene, Palette** · CHEAP
+- [x] **T02 Project settings, main scene, Palette** · CHEAP
   - Files: `project.godot`, `scenes/main/main.tscn`, `scenes/main/main.gd`, `scripts/core/palette.gd`
   - Do: 1280x720 viewport, `canvas_items` stretch with `keep` aspect, Linear texture filter, physics layer names (P §2), Night Blue clear color, main scene. Palette holds the AS §2 colors as constants.
   - Test: Run → Night Blue 1280x720 window that letterboxes on resize.
