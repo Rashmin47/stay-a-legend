@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/world/cover.gd" id="1_cover"]
+[ext_resource type="Texture2D" path="res://assets/art/props/prop_rock_01.png" id="2_rock"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_hide"]
+radius = 120.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_rock"]
+size = Vector2(130, 170)
+
+[node name="Cover" type="Area2D"]
+collision_layer = 16
+collision_mask = 2
+script = ExtResource("1_cover")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("2_rock")
+offset = Vector2(0, -202)
+
+[node name="HideZone" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_hide")
+
+[node name="Occluder" type="StaticBody2D" parent="."]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Occluder"]
+position = Vector2(0, -85)
+shape = SubResource("RectangleShape2D_rock")

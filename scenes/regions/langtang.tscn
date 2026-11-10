@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/regions/region.gd" id="1_region"]
 [ext_resource type="Script" path="res://scenes/world/trail.gd" id="2_trail"]
+[ext_resource type="PackedScene" path="res://scenes/world/cover.tscn" id="3_cover"]
 
 [sub_resource type="Curve2D" id="Curve2D_trail0"]
 _data = {
@@ -24,3 +25,15 @@ script = ExtResource("2_trail")
 [node name="Villages" type="Node2D" parent="."]
 
 [node name="Covers" type="Node2D" parent="."]
+
+[node name="Rock1" parent="Covers" instance=ExtResource("3_cover")]
+position = Vector2(560, 500)
+
+[node name="Rock2" parent="Covers" instance=ExtResource("3_cover")]
+position = Vector2(1980, 430)
+
+[node name="Rock3" parent="Covers" instance=ExtResource("3_cover")]
+position = Vector2(720, 870)
+
+[node name="Rock4" parent="Covers" instance=ExtResource("3_cover")]
+position = Vector2(2050, 1040)

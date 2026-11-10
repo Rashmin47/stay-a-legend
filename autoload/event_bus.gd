@@ -16,9 +16,10 @@ signal noise_made(pos: Vector2, radius: float)
 signal spook_used(pos: Vector2, radius: float)
 
 # --- Clues (data: ClueData) ---
-signal clue_planted(data: Resource, pos: Vector2)
-signal clue_expired(data: Resource, pos: Vector2)
-signal clue_inspected(data: Resource, visitor: Node2D, proof: float)
+signal clue_selected(data: ClueData)
+signal clue_planted(data: ClueData, pos: Vector2)
+signal clue_expired(data: ClueData, pos: Vector2)
+signal clue_inspected(data: ClueData, visitor: Node2D, proof: float)
 signal active_clues_changed(count: int)
 
 # --- Visitors ---

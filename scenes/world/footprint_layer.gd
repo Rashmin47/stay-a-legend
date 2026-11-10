@@ -18,8 +18,21 @@ class Footprint:
 		return depth * clampf(1.0 - age / lifetime, 0.0, 1.0)
 
 
+## A short-lived snow puff where prints were erased.
+class Puff:
+	extends RefCounted
+	var position: Vector2
+	var age: float = 0.0
+
+
+## The Yeti finds the layer through this group (T10 erasing).
+const GROUP: StringName = &"footprint_layer"
 const MAX_PRINTS: int = 300
 const AGE_STEP_S: float = 0.2
+## Snow puff shown where a print was erased.
+const PUFF_RADIUS: float = 9.0
+const PUFF_LIFE_S: float = 0.45
+const PUFF_ALPHA: float = 0.7
 ## Lifetime = track_lifetime_s * (LIFETIME_BASE + depth * LIFETIME_PER_DEPTH):
 ## faint sneak prints vanish in ~23 s, sprint prints last ~40 s.
 const LIFETIME_BASE: float = 0.5
@@ -35,12 +48,14 @@ const TOE_RADIUS: float = 2.6
 const TOE_POSITIONS: Array[Vector2] = [Vector2(-5.5, -11.0), Vector2(0.0, -13.5), Vector2(5.5, -11.0)]
 
 var _prints: Array[Footprint] = []
+var _puffs: Array[Puff] = []
 var _sole_points: PackedVector2Array = []
 var _last_stamp: Vector2 = Vector2.INF
 var _next_left: bool = true
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_sole_points = _make_sole()
 	EventBus.footprint_placed.connect(add_print)
 	var timer: Timer = Timer.new()
@@ -86,6 +101,25 @@ func get_in_radius(center: Vector2, radius: float) -> Array[Footprint]:
 	return found
 
 
+## Removes every print within `radius` of `center` and puffs snow where they were.
+## Returns how many prints were erased (T10).
+func erase_in_radius(center: Vector2, radius: float) -> int:
+	var found: Array[Footprint] = get_in_radius(center, radius)
+	if found.is_empty():
+		return 0
+	var kept: Array[Footprint] = []
+	for footprint: Footprint in _prints:
+		if footprint in found:
+			var puff: Puff = Puff.new()
+			puff.position = footprint.position
+			_puffs.append(puff)
+		else:
+			kept.append(footprint)
+	_prints = kept
+	queue_redraw()
+	return found.size()
+
+
 ## Prints inside a vision cone. `half_angle` in radians, `facing` need not be normalized.
 ## Line of sight is NOT checked here; the caller raycasts if needed.
 func get_in_cone(origin: Vector2, facing: Vector2, cone_range: float, half_angle: float) -> Array[Footprint]:
@@ -102,7 +136,7 @@ func get_in_cone(origin: Vector2, facing: Vector2, cone_range: float, half_angle
 
 
 func _age_prints(step: float) -> void:
-	if _prints.is_empty():
+	if _prints.is_empty() and _puffs.is_empty():
 		return
 	var kept: Array[Footprint] = []
 	for footprint: Footprint in _prints:
@@ -110,6 +144,12 @@ func _age_prints(step: float) -> void:
 		if footprint.age < footprint.lifetime:
 			kept.append(footprint)
 	_prints = kept
+	var live_puffs: Array[Puff] = []
+	for puff: Puff in _puffs:
+		puff.age += step
+		if puff.age < PUFF_LIFE_S:
+			live_puffs.append(puff)
+	_puffs = live_puffs
 	queue_redraw()
 
 
@@ -122,6 +162,10 @@ func _draw() -> void:
 		for toe: Vector2 in TOE_POSITIONS:
 			draw_circle(toe, TOE_RADIUS, color)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for puff: Puff in _puffs:
+		var t: float = clampf(puff.age / PUFF_LIFE_S, 0.0, 1.0)
+		draw_circle(puff.position, lerpf(PUFF_RADIUS * 0.4, PUFF_RADIUS, t),
+				Color(Palette.SNOW_WHITE, (1.0 - t) * PUFF_ALPHA))
 
 
 static func _make_sole() -> PackedVector2Array:

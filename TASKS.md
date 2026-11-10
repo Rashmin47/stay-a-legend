@@ -81,7 +81,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/regions/region.gd`, `scenes/regions/langtang.tscn`, `scenes/game/game.gd`
   - Do: 2560x1440 snow ground, boundary walls, camera limits from region bounds, and `Entrances`, `Trails`, `Villages`, `Covers` holder nodes.
   - Test: Walk to every edge → you are blocked and the camera stops at the border.
-- [ ] **T07 Stamina and HUD v1** · CHEAP
+- [x] **T07 Stamina and HUD v1** · CHEAP
   - Files: `scenes/player/yeti.gd`, `scenes/ui/hud.tscn`, `scenes/ui/hud.gd`, `localization/strings.csv`
   - Do: GD §9 stamina rules and `stamina_changed`. Glacier Blue bar with an icon shape. All HUD text through `tr()`.
   - Test: Hold Space 5 s → the bar empties and sprint stops. Stand still → it refills in about 7 s.
@@ -89,15 +89,15 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/world/footprint_layer.gd`, `scenes/game/game.tscn`, `scenes/player/yeti.gd`
   - Do: pooled stamps (cap 300), a stamp every `stride_px`, depth by mode, fade over the lifetime. Add `get_in_radius()` and `get_in_cone()`.
   - Test: Walk → light prints. Shift → faint prints. Space → dark prints. All fade over 20 to 40 s.
-- [ ] **T09 Cover and hiding** · CHEAP
+- [x] **T09 Cover and hiding** · CHEAP
   - Files: `scenes/world/cover.tscn`, `scenes/world/cover.gd`, `scenes/player/yeti.gd`, `scenes/regions/langtang.tscn`
   - Do: Area2D hide zone (layer Cover) plus an optional Occluder body. Yeti `hidden` flag, 50% alpha, `hide_changed`, 1.5x regen.
   - Test: Enter a rock → the Yeti fades with a wobble tween and stamina regenerates faster. Leave → back to normal.
-- [ ] **T10 Erase tracks** · CHEAP
+- [x] **T10 Erase tracks** · CHEAP
   - Files: `scenes/player/yeti.gd`, `scenes/world/footprint_layer.gd`
   - Do: hold E for `erase_time_s` with a progress ring. Moving cancels it. Prints within 72 px are cleared with a puff; emits `tracks_erased`.
   - Test: Stand on prints and hold E → the ring fills and the prints vanish. Release early → nothing is erased.
-- [ ] **T11 Shake camera and Yeti juice** · CHEAP
+- [x] **T11 Shake camera and Yeti juice** · CHEAP
   - Files: `scenes/fx/shake_camera.gd`, `scenes/fx/snow_puff.tscn`, `scenes/player/yeti.gd`, `scenes/game/game.tscn`
   - Test: F9 (debug builds only) → shake. Sprinting → snow puffs. Changing mode → squash-stretch tween.
 - [ ] **M1 PLAYTEST:** 3 minutes of free roaming. Do sneaking, hiding and erasing feel good? Note anything off in PLAN.md.
@@ -131,7 +131,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
     - Sprint near a visitor → it turns toward you.
     - Press R → ring and shake; the visitor flees or turns away; stamina -25.
     - Press R again → "not ready" wobble for 6 s.
-- [ ] **T19 Debug overlay** · CHEAP ∥
+- [x] **T19 Debug overlay** · CHEAP ∥
   - Files: `scenes/ui/debug_overlay.tscn`, `scenes/ui/debug_overlay.gd`, `scenes/game/game.tscn`
   - Test: F3 toggles per-visitor notice % and state plus the last 5 Proof sources.
 - [ ] **T20 Web smoke export** · CHEAP ✋
@@ -144,7 +144,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [x] **T21 ClueData and 3 clues** · CHEAP ∥
   - Files: `data/clue_data.gd`, `content/clues/fur.tres`, `content/clues/footprint.tres`, `content/clues/howl.tres`
   - Test: Fur is blurry and low risk. Footprint is clear and high risk. Howl has `heard_radius_px` 300 and `proof_risk` 0.
-- [ ] **T22 Plant clue** · STRONG
+- [x] **T22 Plant clue** · STRONG
   - Files: `scenes/world/clue.tscn`, `scenes/world/clue.gd`, `scenes/player/yeti.gd`, `scenes/ui/hud.gd`
   - Test: Tab cycles the HUD clue icon. Q plants with a poof and stamina drops. Q during cooldown → "no" wobble. The clue fades at the end of its lifetime.
 - [x] **T23 RumorGraph logic and tests** · STRONG ∥
@@ -169,7 +169,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [ ] **M3 PLAYTEST:** Is "plant → spread → glow" readable without explanation?
 
 ## M4 A full day (MVP feature-complete)
-- [ ] **T28 RegionData, WaveData, Langtang data** · CHEAP ∥
+- [x] **T28 RegionData, WaveData, Langtang data** · CHEAP ∥
   - Files: `data/region_data.gd`, `data/wave_data.gd`, `content/regions/langtang.tres`
   - Test: check.sh passes. langtang.tres references langtang.tscn and 4 trekker waves.
 - [ ] **T29 Day controller and sun** · STRONG
