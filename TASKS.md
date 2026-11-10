@@ -147,12 +147,13 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [ ] **T22 Plant clue** · STRONG
   - Files: `scenes/world/clue.tscn`, `scenes/world/clue.gd`, `scenes/player/yeti.gd`, `scenes/ui/hud.gd`
   - Test: Tab cycles the HUD clue icon. Q plants with a poof and stamina drops. Q during cooldown → "no" wobble. The clue fades at the end of its lifetime.
-- [ ] **T23 RumorGraph logic and tests** · STRONG ∥
+- [x] **T23 RumorGraph logic and tests** · STRONG ∥
   - Files: `scripts/rumor/rumor_graph.gd`, `tests/test_rumor_graph.gd`
   - Test: check.sh runs the tests (spread, decay with and without clues, weighted Legend, clamping) and they pass.
 - [ ] **T24 RumorSystem and villages** · STRONG ✋
   - Files: `autoload/rumor_system.gd`, `scenes/world/village.tscn`, `scenes/world/village.gd`, `project.godot`
   - Do: ✋ place 3 village instances in langtang in a line (A–B–C) and set their ids and neighbors.
+  - Also: add `clue_decay_mult` (0.25) to BalanceData. Set RumorGraph's `spread_rate`, `decay_per_s` (= 1 / `legend_decay_every_s`) and `clue_decay_mult` from BalanceData.
   - Test: F4 (debug) adds 20 belief to A → A glows, then B and C warm up over about 30 s.
 - [ ] **T25 Rumor carriers** · STRONG
   - Files: `scenes/visitors/visitor.gd`, `scenes/world/clue.gd`, `autoload/rumor_system.gd`
