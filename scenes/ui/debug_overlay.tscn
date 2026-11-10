@@ -1,0 +1,33 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/debug_overlay.gd" id="1_debug"]
+
+[node name="DebugOverlay" type="Control"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_debug")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 436.0
+offset_bottom = 336.0
+mouse_filter = 2
+color = Color(0.105882, 0.164706, 0.254902, 0.85)
+
+[node name="Text" type="Label" parent="Backdrop"]
+layout_mode = 0
+offset_left = 12.0
+offset_top = 8.0
+offset_right = 408.0
+offset_bottom = 312.0
+theme_override_colors/font_color = Color(0.956863, 0.972549, 0.984314, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 2

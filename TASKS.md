@@ -131,7 +131,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
     - Sprint near a visitor → it turns toward you.
     - Press R → ring and shake; the visitor flees or turns away; stamina -25.
     - Press R again → "not ready" wobble for 6 s.
-- [ ] **T19 Debug overlay** · CHEAP ∥
+- [x] **T19 Debug overlay** · CHEAP ∥
   - Files: `scenes/ui/debug_overlay.tscn`, `scenes/ui/debug_overlay.gd`, `scenes/game/game.tscn`
   - Test: F3 toggles per-visitor notice % and state plus the last 5 Proof sources.
 - [ ] **T20 Web smoke export** · CHEAP ✋
