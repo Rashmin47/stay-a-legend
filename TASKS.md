@@ -54,7 +54,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `project.godot`, `scenes/main/main.tscn`, `scenes/main/main.gd`, `scripts/core/palette.gd`
   - Do: 1280x720 viewport, `canvas_items` stretch with `keep` aspect, Linear texture filter, physics layer names (P §2), Night Blue clear color, main scene. Palette holds the AS §2 colors as constants.
   - Test: Run → Night Blue 1280x720 window that letterboxes on resize.
-- [ ] **T03 EventBus and GameState skeleton** · STRONG
+- [x] **T03 EventBus and GameState skeleton** · STRONG
   - Files: `autoload/event_bus.gd`, `autoload/game_state.gd`, `project.godot`
   - Do: all signals from P §3.2 with typed parameters. GameState gets its fields plus `add_proof()` and `get_stat()` stubs. Register both autoloads.
   - Test: Run → no errors. check.sh lists both autoload scripts as loaded.

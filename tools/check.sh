@@ -43,7 +43,8 @@ else
 	echo "skip  run main scene (no main scene set yet)"
 fi
 
-run_step "load + tests" -s res://tests/run_tests.gd
+# --debug makes Godot print GDScript warnings (unused variables, etc.) while loading.
+run_step "load + tests" --debug -s res://tests/run_tests.gd
 
 if [[ $problems -ne 0 ]]; then
 	echo "check.sh: $problems step(s) failed"
