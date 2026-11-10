@@ -85,7 +85,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/player/yeti.gd`, `scenes/ui/hud.tscn`, `scenes/ui/hud.gd`, `localization/strings.csv`
   - Do: GD §9 stamina rules and `stamina_changed`. Glacier Blue bar with an icon shape. All HUD text through `tr()`.
   - Test: Hold Space 5 s → the bar empties and sprint stops. Stand still → it refills in about 7 s.
-- [ ] **T08 Footprints** · STRONG
+- [x] **T08 Footprints** · STRONG
   - Files: `scenes/world/footprint_layer.gd`, `scenes/game/game.tscn`, `scenes/player/yeti.gd`
   - Do: pooled stamps (cap 300), a stamp every `stride_px`, depth by mode, fade over the lifetime. Add `get_in_radius()` and `get_in_cone()`.
   - Test: Walk → light prints. Shift → faint prints. Space → dark prints. All fade over 20 to 40 s.

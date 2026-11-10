@@ -27,6 +27,7 @@ var facing: Vector2 = Vector2.DOWN
 var _shadow_points: PackedVector2Array = []
 var _body_base_scale: Vector2 = Vector2.ONE
 var _distance_walked: float = 0.0
+var _stride_progress: float = 0.0
 var _bob: float = 0.0
 var _squash: float = 1.0
 
@@ -49,7 +50,9 @@ func _physics_process(delta: float) -> void:
 
 	if not input_dir.is_zero_approx():
 		facing = input_dir.normalized()
-	_update_visual(global_position.distance_to(start), balance)
+	var moved: float = global_position.distance_to(start)
+	_leave_tracks(moved, balance)
+	_update_visual(moved, balance)
 
 
 func _pick_mode(input_dir: Vector2) -> MoveMode:
@@ -76,6 +79,26 @@ func _refresh_pose() -> void:
 		return
 	_body.texture = texture
 	_body.offset.y = -texture.get_height() * 0.5
+
+
+## One footprint per stride; depth (how visible and long-lasting) depends on the move mode.
+func _leave_tracks(moved: float, balance: BalanceData) -> void:
+	if moved <= 0.01:
+		return
+	_stride_progress += moved
+	if _stride_progress < balance.stride_px:
+		return
+	_stride_progress -= balance.stride_px
+	EventBus.footprint_placed.emit(global_position, _track_depth_for(move_mode, balance))
+
+
+func _track_depth_for(mode: MoveMode, balance: BalanceData) -> float:
+	match mode:
+		MoveMode.SNEAK:
+			return balance.track_depth_sneak
+		MoveMode.SPRINT:
+			return balance.track_depth_sprint
+	return balance.track_depth_walk
 
 
 func _speed_for(mode: MoveMode, balance: BalanceData) -> float:
