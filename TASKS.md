@@ -68,7 +68,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/game/game.tscn`, `scenes/game/game.gd`, `scenes/player/yeti.tscn`, `scenes/player/yeti.gd` (plus a 1-line edit in main.gd)
   - Do: CharacterBody2D with walk, sneak (Shift) and sprint (Space) speeds from BalanceData. Placeholder: Yeti Fur blob with Outline Ink. Smoothed Camera2D.
   - Test: Run → WASD moves the blob; Shift is slow, Space is fast; the camera follows smoothly.
-- [ ] **T06 Langtang greybox map** · CHEAP ✋
+- [x] **T06 Langtang greybox map** · CHEAP ✋
   - Files: `scenes/regions/region.gd`, `scenes/regions/langtang.tscn`, `scenes/game/game.gd`
   - Do: 2560x1440 snow ground, boundary walls, camera limits from region bounds, and `Entrances`, `Trails`, `Villages`, `Covers` holder nodes.
   - Test: Walk to every edge → you are blocked and the camera stops at the border.

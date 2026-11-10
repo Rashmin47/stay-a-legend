@@ -1,17 +1,17 @@
 extends Node2D
 ## One day of play: world, Yeti, visitors, day controller, HUD (PLAN.md §2 game.tscn tree).
+## The region is instanced here and pushed behind everything; RegionData picks the scene in T28.
 
-## TEMPORARY greybox ground so movement is visible. Replaced by the region scene in T06.
-const TEMP_GROUND_SIZE: Vector2 = Vector2(2560.0, 1440.0)
-const TEMP_TUFT_SPACING: float = 96.0
+const REGION_SCENE: PackedScene = preload("res://scenes/regions/langtang.tscn")
+
+@onready var _yeti: Yeti = $Yeti
+@onready var _camera: Camera2D = $Yeti/Camera2D
 
 
-func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, TEMP_GROUND_SIZE), Palette.SNOW_WHITE)
-	var rows: int = int(TEMP_GROUND_SIZE.y / TEMP_TUFT_SPACING)
-	var cols: int = int(TEMP_GROUND_SIZE.x / TEMP_TUFT_SPACING)
-	for row: int in rows:
-		for col: int in cols:
-			var offset: float = TEMP_TUFT_SPACING * 0.5 if row % 2 == 1 else 0.0
-			var pos: Vector2 = Vector2(col * TEMP_TUFT_SPACING + offset, row * TEMP_TUFT_SPACING)
-			draw_circle(pos, 4.0, Palette.GLACIER_BLUE)
+func _ready() -> void:
+	var region: Region = REGION_SCENE.instantiate() as Region
+	add_child(region)
+	move_child(region, 0)
+	region.apply_camera_limits(_camera)
+	_yeti.global_position = region.bounds.get_center()
+	_camera.reset_smoothing()
