@@ -64,7 +64,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Test: Run with `--verbose` → "InputSetup: 11 actions". The .tres opens in the Inspector with all fields.
 
 ## M1 Yeti in the snow
-- [ ] **T05 Game scene and Yeti movement** · STRONG
+- [x] **T05 Game scene and Yeti movement** · STRONG
   - Files: `scenes/game/game.tscn`, `scenes/game/game.gd`, `scenes/player/yeti.tscn`, `scenes/player/yeti.gd` (plus a 1-line edit in main.gd)
   - Do: CharacterBody2D with walk, sneak (Shift) and sprint (Space) speeds from BalanceData. Placeholder: Yeti Fur blob with Outline Ink. Smoothed Camera2D.
   - Test: Run → WASD moves the blob; Shift is slow, Space is fast; the camera follows smoothly.
