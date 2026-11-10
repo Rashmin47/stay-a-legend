@@ -15,6 +15,10 @@ const BOB_HEIGHT: float = 3.0
 ## The sneak texture is already crouched, so this stays 1 until T11 animates the stretch.
 const SNEAK_SQUASH: float = 1.0
 
+## Hiding feedback: fade to half alpha with a small paper wobble while in cover.
+const HIDDEN_ALPHA: float = 0.5
+const HIDE_WOBBLE: float = 0.09
+
 ## Idle frame; also used for walking and sprinting. Both set in yeti.tscn.
 @export var idle_texture: Texture2D
 @export var sneak_texture: Texture2D
@@ -25,6 +29,12 @@ var move_mode: MoveMode = MoveMode.WALK
 var facing: Vector2 = Vector2.DOWN
 ## Sprint fuel (GD §9): drains while sprinting, refills whenever the Yeti is not sprinting.
 var stamina: float = 0.0
+## True while standing in a cover zone (T09); visitors cannot see a hidden Yeti outside
+## their close-detect radius. Named is_hidden because CharacterBody2D already has `hidden`.
+var is_hidden: bool = false
+
+var _cover_count: int = 0
+var _hide_tween: Tween = null
 
 var _shadow_points: PackedVector2Array = []
 var _body_base_scale: Vector2 = Vector2.ONE
@@ -75,12 +85,47 @@ func _update_stamina(delta: float, balance: BalanceData) -> void:
 	if move_mode == MoveMode.SPRINT:
 		stamina -= balance.sprint_cost_per_s * delta
 	else:
-		stamina += balance.stamina_regen_per_s * delta
+		# Cover makes breathing back easier (GD §4: hiding regenerates stamina).
+		var regen: float = balance.stamina_regen_per_s
+		if is_hidden:
+			regen *= balance.cover_regen_mult
+		stamina += regen * delta
 	var clamped: float = clampf(stamina, 0.0, balance.stamina_max)
 	if is_equal_approx(clamped, stamina):
 		return
 	stamina = clamped
 	_emit_stamina()
+
+
+## Called by every Cover the Yeti walks into. Zones are counted, so standing between two
+## rocks does not flicker when one zone ends.
+func enter_cover() -> void:
+	_cover_count += 1
+	_set_hidden(true)
+
+
+func exit_cover() -> void:
+	_cover_count = maxi(0, _cover_count - 1)
+	_set_hidden(_cover_count > 0)
+
+
+func _set_hidden(value: bool) -> void:
+	if value == is_hidden:
+		return
+	is_hidden = value
+	EventBus.hide_changed.emit(is_hidden)
+	_play_hide_tween()
+
+
+## Fades to half alpha and wobbles like a paper cut-out, then settles.
+func _play_hide_tween() -> void:
+	if _hide_tween != null:
+		_hide_tween.kill()
+	_hide_tween = create_tween().set_parallel(true)
+	_hide_tween.tween_property(_body, "modulate:a", HIDDEN_ALPHA if is_hidden else 1.0, 0.18)
+	_hide_tween.tween_property(_body, "rotation", HIDE_WOBBLE if is_hidden else -HIDE_WOBBLE * 0.5, 0.1)
+	_hide_tween.chain().tween_property(_body, "rotation", 0.0, 0.3) \
+			.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _emit_stamina() -> void:

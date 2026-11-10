@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scenes/regions/region.gd" id="1_region"]
+[ext_resource type="PackedScene" path="res://scenes/world/cover.tscn" id="2_cover"]
 
 [node name="Langtang" type="Node2D"]
 script = ExtResource("1_region")
@@ -13,3 +14,15 @@ bounds = Rect2(0, 0, 2560, 1440)
 [node name="Villages" type="Node2D" parent="."]
 
 [node name="Covers" type="Node2D" parent="."]
+
+[node name="Rock1" parent="Covers" instance=ExtResource("2_cover")]
+position = Vector2(560, 500)
+
+[node name="Rock2" parent="Covers" instance=ExtResource("2_cover")]
+position = Vector2(1980, 430)
+
+[node name="Rock3" parent="Covers" instance=ExtResource("2_cover")]
+position = Vector2(720, 1080)
+
+[node name="Rock4" parent="Covers" instance=ExtResource("2_cover")]
+position = Vector2(2050, 1040)

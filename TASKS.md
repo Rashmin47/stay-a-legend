@@ -89,7 +89,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/world/footprint_layer.gd`, `scenes/game/game.tscn`, `scenes/player/yeti.gd`
   - Do: pooled stamps (cap 300), a stamp every `stride_px`, depth by mode, fade over the lifetime. Add `get_in_radius()` and `get_in_cone()`.
   - Test: Walk → light prints. Shift → faint prints. Space → dark prints. All fade over 20 to 40 s.
-- [ ] **T09 Cover and hiding** · CHEAP
+- [x] **T09 Cover and hiding** · CHEAP
   - Files: `scenes/world/cover.tscn`, `scenes/world/cover.gd`, `scenes/player/yeti.gd`, `scenes/regions/langtang.tscn`
   - Do: Area2D hide zone (layer Cover) plus an optional Occluder body. Yeti `hidden` flag, 50% alpha, `hide_changed`, 1.5x regen.
   - Test: Enter a rock → the Yeti fades with a wobble tween and stamina regenerates faster. Leave → back to normal.
