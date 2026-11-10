@@ -24,7 +24,7 @@ KEY = (255, 0, 255)
 
 
 def key_out(img: Image.Image, lo: int, hi: int) -> Image.Image:
-    src = img.convert("RGB")
+    src = img.convert("RGBA")  # Keeps any transparency the source already has.
     out = Image.new("RGBA", src.size)
     pixels_in = src.load()
     pixels_out = out.load()
@@ -32,10 +32,13 @@ def key_out(img: Image.Image, lo: int, hi: int) -> Image.Image:
     span = float(hi - lo)
     for y in range(height):
         for x in range(width):
-            r, g, b = pixels_in[x, y]
+            r, g, b, a0 = pixels_in[x, y]
+            if a0 == 0:
+                pixels_out[x, y] = (0, 0, 0, 0)
+                continue
             m = min(r, b) - g
             if m <= lo:
-                pixels_out[x, y] = (r, g, b, 255)
+                pixels_out[x, y] = (r, g, b, a0)
                 continue
             if m >= hi:
                 pixels_out[x, y] = (0, 0, 0, 0)
@@ -49,7 +52,7 @@ def key_out(img: Image.Image, lo: int, hi: int) -> Image.Image:
                 max(0, min(255, int(rr))),
                 max(0, min(255, int(gg))),
                 max(0, min(255, int(bb))),
-                int(a * 255),
+                int(a * a0),
             )
     return out
 
