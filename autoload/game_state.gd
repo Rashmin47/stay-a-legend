@@ -5,6 +5,9 @@ extends Node
 const PROOF_MAX: float = 100.0  # Design range (GD §2), not a tuning value.
 const LEGEND_MAX: float = 100.0
 
+## Global tuning numbers. Edit the .tres in the Inspector, never the defaults in code.
+var balance: BalanceData = preload("res://content/balance/default_balance.tres")
+
 var day: int = 1
 var region_index: int = 0
 var run_seed: int = 0
@@ -19,6 +22,7 @@ var day_stats: Dictionary = {}
 
 
 func _ready() -> void:
+	InputSetup.ensure_actions()
 	EventBus.legend_changed.connect(_on_legend_changed)
 	start_run()
 

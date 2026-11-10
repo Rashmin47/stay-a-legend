@@ -58,7 +58,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `autoload/event_bus.gd`, `autoload/game_state.gd`, `project.godot`
   - Do: all signals from P §3.2 with typed parameters. GameState gets its fields plus `add_proof()` and `get_stat()` stubs. Register both autoloads.
   - Test: Run → no errors. check.sh lists both autoload scripts as loaded.
-- [ ] **T04 Input actions and BalanceData** · CHEAP
+- [x] **T04 Input actions and BalanceData** · CHEAP
   - Files: `scripts/core/input_setup.gd`, `data/balance_data.gd`, `content/balance/default_balance.tres`, `autoload/game_state.gd`
   - Do: register `move_*`, `sneak`, `sprint`, `erase`, `plant_clue`, `cycle_clue`, `spook`, `pause` in code. BalanceData fields and defaults from P §3.1.
   - Test: Run with `--verbose` → "InputSetup: 11 actions". The .tres opens in the Inspector with all fields.
