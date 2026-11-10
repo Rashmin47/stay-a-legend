@@ -1,33 +1,40 @@
 class_name Yeti
 extends CharacterBody2D
 ## The player. Walk / sneak (hold sneak) / sprint (hold sprint). GD §4, PLAN.md §3.1.
-## Origin is at the feet. Draws a placeholder paper-cut blob until real art exists.
+## Origin is at the feet; the Body sprite draws the current pose with a paper shadow.
 
 enum MoveMode { WALK, SNEAK, SPRINT }
 
-## Placeholder shape, in pixels (ART_STYLE §5: about 96 px tall).
-const BODY_HEIGHT: float = 92.0
-const BODY_HALF_WIDTH: float = 34.0
-const SHAG_POINTS: int = 28
-const SHAG_JITTER: float = 4.0
-const OUTLINE_WIDTH: float = 2.5
-## Visual feedback: bob height per stride and how low the Yeti crouches when sneaking.
+## Sprite is 2x art shown at scale 0.5, so the Yeti reads about 96 px tall (ART_STYLE §5).
+const SPRITE_FACES_RIGHT: bool = true
+const SHADOW_HALF_WIDTH: float = 30.0
+const SHADOW_HALF_HEIGHT: float = 9.0
+const SHADOW_POINTS: int = 20
+## Visual feedback: bob height per stride, and the crouch squash while sneaking.
 const BOB_HEIGHT: float = 3.0
-const SNEAK_SQUASH: float = 0.85
+## The sneak texture is already crouched, so this stays 1 until T11 animates the stretch.
+const SNEAK_SQUASH: float = 1.0
+
+## Idle frame; also used for walking and sprinting. Both set in yeti.tscn.
+@export var idle_texture: Texture2D
+@export var sneak_texture: Texture2D
+
+@onready var _body: Sprite2D = $Body
 
 var move_mode: MoveMode = MoveMode.WALK
 var facing: Vector2 = Vector2.DOWN
 
-var _body_points: PackedVector2Array = []
 var _shadow_points: PackedVector2Array = []
+var _body_base_scale: Vector2 = Vector2.ONE
 var _distance_walked: float = 0.0
 var _bob: float = 0.0
 var _squash: float = 1.0
 
 
 func _ready() -> void:
-	_body_points = _make_shaggy_ellipse()
-	_shadow_points = _ellipse(Vector2.ZERO, BODY_HALF_WIDTH * 0.9, 9.0, 20)
+	_shadow_points = _ellipse(Vector2.ZERO, SHADOW_HALF_WIDTH, SHADOW_HALF_HEIGHT, SHADOW_POINTS)
+	_body_base_scale = _body.scale
+	_refresh_pose()
 
 
 func _physics_process(delta: float) -> void:
@@ -57,7 +64,18 @@ func _set_move_mode(mode: MoveMode) -> void:
 	if mode == move_mode:
 		return
 	move_mode = mode
+	_refresh_pose()
 	EventBus.move_mode_changed.emit(move_mode)
+
+
+## Swaps to the crouched pose while sneaking. The sprite is centred, so its offset
+## keeps the feet on the origin whatever the texture height is.
+func _refresh_pose() -> void:
+	var texture: Texture2D = sneak_texture if move_mode == MoveMode.SNEAK else idle_texture
+	if texture == null:
+		return
+	_body.texture = texture
+	_body.offset.y = -texture.get_height() * 0.5
 
 
 func _speed_for(mode: MoveMode, balance: BalanceData) -> float:
@@ -69,7 +87,7 @@ func _speed_for(mode: MoveMode, balance: BalanceData) -> float:
 	return balance.walk_speed
 
 
-## Step bob while moving, crouch while sneaking.
+## Step bob and crouch squash now live on the sprite, so the shadow stays put.
 func _update_visual(moved: float, balance: BalanceData) -> void:
 	var new_bob: float = 0.0
 	if moved > 0.01:
@@ -78,34 +96,18 @@ func _update_visual(moved: float, balance: BalanceData) -> void:
 	else:
 		_distance_walked = 0.0
 	var new_squash: float = SNEAK_SQUASH if move_mode == MoveMode.SNEAK else 1.0
-	new_squash = lerpf(_squash, new_squash, 0.25)
-	if not is_equal_approx(new_bob, _bob) or not is_equal_approx(new_squash, _squash):
-		_bob = new_bob
-		_squash = new_squash
-		queue_redraw()
+	_bob = new_bob
+	_squash = lerpf(_squash, new_squash, 0.25)
+	_body.position.y = -_bob
+	_body.scale = Vector2(
+		_body_base_scale.x * (1.0 + (1.0 - _squash) * 0.5),
+		_body_base_scale.y * _squash)
+	# flip_h only follows left/right movement, so looking up or down keeps the last side.
+	_body.flip_h = (facing.x < 0.0) if SPRITE_FACES_RIGHT else (facing.x > 0.0)
 
 
 func _draw() -> void:
 	draw_colored_polygon(_shadow_points, Color(Palette.NIGHT_BLUE, 0.25))
-	var body_transform: Transform2D = Transform2D(0.0, Vector2(1.0 + (1.0 - _squash) * 0.5, _squash), 0.0, Vector2(0.0, -_bob))
-	var body: PackedVector2Array = body_transform * _body_points
-	draw_colored_polygon(body, Palette.YETI_FUR)
-	var outline: PackedVector2Array = body.duplicate()
-	outline.append(body[0])
-	draw_polyline(outline, Palette.OUTLINE_INK, OUTLINE_WIDTH, true)
-	# Eyes shift toward the facing direction so the player can read where the Yeti looks.
-	var eye_center: Vector2 = body_transform * Vector2(0.0, -BODY_HEIGHT * 0.68) + facing * Vector2(8.0, 4.0)
-	draw_circle(eye_center + Vector2(-9.0, 0.0), 3.5, Palette.OUTLINE_INK)
-	draw_circle(eye_center + Vector2(9.0, 0.0), 3.5, Palette.OUTLINE_INK)
-
-
-func _make_shaggy_ellipse() -> PackedVector2Array:
-	var center: Vector2 = Vector2(0.0, -BODY_HEIGHT * 0.5)
-	var points: PackedVector2Array = _ellipse(center, BODY_HALF_WIDTH, BODY_HEIGHT * 0.5, SHAG_POINTS)
-	for i: int in points.size():
-		if i % 2 == 1:  # Every other point pokes out, like torn paper fur.
-			points[i] = center + (points[i] - center) * (1.0 + SHAG_JITTER / BODY_HALF_WIDTH)
-	return points
 
 
 static func _ellipse(center: Vector2, radius_x: float, radius_y: float, count: int) -> PackedVector2Array:

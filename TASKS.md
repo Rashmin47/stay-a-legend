@@ -68,7 +68,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/game/game.tscn`, `scenes/game/game.gd`, `scenes/player/yeti.tscn`, `scenes/player/yeti.gd` (plus a 1-line edit in main.gd)
   - Do: CharacterBody2D with walk, sneak (Shift) and sprint (Space) speeds from BalanceData. Placeholder: Yeti Fur blob with Outline Ink. Smoothed Camera2D.
   - Test: Run → WASD moves the blob; Shift is slow, Space is fast; the camera follows smoothly.
-- [ ] **T05b Yeti sprite art** · CHEAP
+- [x] **T05b Yeti sprite art** · CHEAP
   - Files: `scenes/player/yeti.gd`, `scenes/player/yeti.tscn`
   - Read: `assets/ASSETS.md`. Do not open the images.
   - Do:
