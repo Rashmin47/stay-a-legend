@@ -5,3 +5,6 @@ mode_sprint,Sprint
 clue_fur_name,Fur
 clue_footprint_name,Footprint
 clue_howl_name,Howl
+game_over_title,They got proof!
+game_over_body,"A clear photo of the Yeti is going viral. The legend is over... for now."
+game_over_retry,Try again (Enter)

@@ -118,10 +118,10 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/visitors/visitor.gd`
   - Do: P §4.1 FSM, wind-up, `photo_taken(caught)`, investigate give-up after 4 s.
   - Test: Get spotted → "?" and the visitor walks to you → "!" and a beep. Escape during the wind-up → "blurry" pop. Stay put → white flash.
-- [ ] **T16 Proof meter and game over** · STRONG
+- [x] **T16 Proof meter and game over** · STRONG
   - Files: `autoload/game_state.gd`, `scenes/ui/hud.gd`, `scenes/ui/game_over.tscn`, `scenes/ui/game_over.gd`
   - Do: GameState listens to `photo_taken`. Proof decays 1 per 10 s while unseen. Red bar with a camera icon. `run_ended` → game over panel.
-  - Test: Get photographed 4 times → Proof reaches 100 → Game Over. R restarts. Hide for 10 s → Proof goes down by 1.
+  - Test: Each trekker photo adds 15 (25 x proof_power 0.6), so 7 photos → Proof 100 → Game Over. Enter or R restarts. Stay unseen for 10 s → Proof goes down by 1.
 - [ ] **T17 Visitors notice tracks** · STRONG
   - Files: `scenes/visitors/visitor.gd`, `scenes/world/footprint_layer.gd`, `autoload/game_state.gd`
   - Test: Sprint across the trail ahead of a trekker → it stops at the prints with "?" and Proof goes up by about 4. Erase them first → it walks past.

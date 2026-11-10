@@ -28,3 +28,37 @@ func test_proof_never_negative() -> void:
 	state.add_proof(-10.0, &"decay")
 	assert_near(state.proof, 0.0)
 	state.free()
+
+
+func test_proof_decays_one_per_ten_unseen_seconds() -> void:
+	var state: Node = _new_state()
+	state.add_proof(20.0, &"test")
+	for i: int in 9:
+		state.advance_unseen(1.0)
+	assert_near(state.proof, 20.0, 0.001, "no decay before 10 s")
+	state.advance_unseen(1.0)
+	assert_near(state.proof, 19.0, 0.001, "-1 after 10 unseen seconds")
+	state.free()
+
+
+func test_being_seen_resets_decay_clock() -> void:
+	var state: Node = _new_state()
+	state.add_proof(20.0, &"test")
+	for i: int in 8:
+		state.advance_unseen(1.0)
+	state._on_yeti_in_view(null)
+	for i: int in 8:
+		state.advance_unseen(1.0)
+	assert_near(state.proof, 20.0, 0.001, "sighting restarted the 10 s clock")
+	state.free()
+
+
+func test_caught_photo_adds_proof_scaled_by_power() -> void:
+	var state: Node = _new_state()
+	var visitor: Node2D = Node2D.new()
+	state._on_photo_taken(visitor, true, Vector2.ZERO)
+	assert_near(state.proof, 25.0, 0.001, "no data: power 1")
+	state._on_photo_taken(visitor, false, Vector2.ZERO)
+	assert_near(state.proof, 25.0, 0.001, "blurry photo adds nothing")
+	visitor.free()
+	state.free()

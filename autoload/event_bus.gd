@@ -26,6 +26,8 @@ signal active_clues_changed(count: int)
 signal visitor_spawned(visitor: Node2D)
 signal visitor_left(visitor: Node2D)
 signal visitor_state_changed(visitor: Node2D, state: int)
+## Emitted on every scan while this visitor can see the Yeti (Proof decay pauses).
+signal yeti_in_view(visitor: Node2D)
 ## kind: &"yeti", &"track", &"clue" or &"noise"
 signal visitor_noticed(visitor: Node2D, kind: StringName, pos: Vector2)
 signal photo_taken(visitor: Node2D, caught: bool, pos: Vector2)

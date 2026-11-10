@@ -238,6 +238,7 @@ func _scan() -> void:
 	var seen_exposure: float = 0.0 if state == State.LEAVE else _yeti_exposure(balance)
 	if seen_exposure > 0.0:
 		_last_seen_pos = _target.global_position
+		EventBus.yeti_in_view.emit(self)
 	notice = VisionCone.notice_step(notice, seen_exposure, balance.scan_interval_s,
 			balance.notice_time_s * data.notice_time_mult, balance.notice_decay_per_s)
 	_cone.notice = notice

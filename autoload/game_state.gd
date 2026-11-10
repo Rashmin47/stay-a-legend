@@ -20,10 +20,20 @@ var unlocked_ids: PackedStringArray = []
 ## Per-day counters for the summary screen (T31).
 var day_stats: Dictionary = {}
 
+## Seconds since any visitor last had the Yeti in view (drives Proof decay, GD §2).
+var _unseen_s: float = 0.0
+
 
 func _ready() -> void:
 	InputSetup.ensure_actions()
 	EventBus.legend_changed.connect(_on_legend_changed)
+	EventBus.photo_taken.connect(_on_photo_taken)
+	EventBus.yeti_in_view.connect(_on_yeti_in_view)
+	var decay_timer: Timer = Timer.new()
+	decay_timer.wait_time = 1.0
+	decay_timer.autostart = true
+	decay_timer.timeout.connect(advance_unseen.bind(1.0))
+	add_child(decay_timer)
 	start_run()
 
 
@@ -36,6 +46,7 @@ func start_run(seed_value: int = -1) -> void:
 	run_over = false
 	active_perks.clear()
 	day_stats = {}
+	_unseen_s = 0.0
 
 
 ## Changes Proof by `amount` (negative to decay). Emits proof_changed;
@@ -62,6 +73,28 @@ func get_stat(_key: StringName, base: float) -> float:
 ## True if any active perk has `flag`. Stub until T32.
 func has_flag(_flag: StringName) -> bool:
 	return false
+
+
+## Adds unseen time; every full proof_decay_every_s without a sighting removes 1 Proof.
+func advance_unseen(seconds: float) -> void:
+	_unseen_s += seconds
+	if _unseen_s >= balance.proof_decay_every_s:
+		_unseen_s -= balance.proof_decay_every_s
+		add_proof(-1.0, &"decay")
+
+
+func _on_yeti_in_view(_visitor: Node2D) -> void:
+	_unseen_s = 0.0
+
+
+func _on_photo_taken(visitor: Node2D, caught: bool, _pos: Vector2) -> void:
+	_unseen_s = 0.0
+	if not caught:
+		return
+	# Read `data` generically: naming the Visitor class here would compile scene code into the autoload.
+	var visitor_data: VisitorData = visitor.get(&"data") as VisitorData if visitor != null else null
+	var power: float = visitor_data.proof_power if visitor_data != null else 1.0
+	add_proof(balance.proof_per_sighting * power, &"photo")
 
 
 func _on_legend_changed(value: float) -> void:
