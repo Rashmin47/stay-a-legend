@@ -24,6 +24,12 @@ const ERASE_RING_RADIUS: float = 26.0
 const ERASE_RING_WIDTH: float = 4.0
 const ERASE_RING_POINTS: int = 32
 
+## Juice (T11): snow kicked up while sprinting and a squash-stretch on every mode change.
+const SNOW_PUFF: PackedScene = preload("res://scenes/fx/snow_puff.tscn")
+const PUFF_INTERVAL_S: float = 0.18
+const STRETCH_SQUASH: Vector2 = Vector2(1.12, 0.88)
+const STRETCH_OVERSHOOT: Vector2 = Vector2(0.94, 1.06)
+
 ## Idle frame; also used for walking and sprinting. Both set in yeti.tscn.
 @export var idle_texture: Texture2D
 @export var sneak_texture: Texture2D
@@ -42,6 +48,9 @@ var _cover_count: int = 0
 var _hide_tween: Tween = null
 var _erase_progress: float = 0.0
 var _footprints: FootprintLayer = null
+var _puff_timer: float = 0.0
+var _stretch: Vector2 = Vector2.ONE
+var _stretch_tween: Tween = null
 
 var _shadow_points: PackedVector2Array = []
 var _body_base_scale: Vector2 = Vector2.ONE
@@ -77,6 +86,7 @@ func _physics_process(delta: float) -> void:
 	_leave_tracks(moved, balance)
 	_update_stamina(delta, balance)
 	_update_erase(delta, input_dir, balance)
+	_update_juice(delta, moved)
 	_update_visual(moved, balance)
 
 
@@ -175,6 +185,7 @@ func _set_move_mode(mode: MoveMode) -> void:
 		return
 	move_mode = mode
 	_refresh_pose()
+	_play_mode_stretch()
 	EventBus.move_mode_changed.emit(move_mode)
 
 
@@ -230,10 +241,43 @@ func _update_visual(moved: float, balance: BalanceData) -> void:
 	_squash = lerpf(_squash, new_squash, 0.25)
 	_body.position.y = -_bob
 	_body.scale = Vector2(
-		_body_base_scale.x * (1.0 + (1.0 - _squash) * 0.5),
-		_body_base_scale.y * _squash)
+		_body_base_scale.x * _stretch.x * (1.0 + (1.0 - _squash) * 0.5),
+		_body_base_scale.y * _stretch.y * _squash)
 	# flip_h only follows left/right movement, so looking up or down keeps the last side.
 	_body.flip_h = (facing.x < 0.0) if SPRITE_FACES_RIGHT else (facing.x > 0.0)
+
+
+## Snow puffs trail the feet while sprinting (T11).
+func _update_juice(delta: float, moved: float) -> void:
+	if move_mode != MoveMode.SPRINT or moved <= 0.01:
+		_puff_timer = 0.0
+		return
+	_puff_timer += delta
+	if _puff_timer < PUFF_INTERVAL_S:
+		return
+	_puff_timer = 0.0
+	_spawn_puff()
+
+
+func _spawn_puff() -> void:
+	var puff: CPUParticles2D = SNOW_PUFF.instantiate() as CPUParticles2D
+	var holder: Node = get_tree().get_first_node_in_group(&"fx")
+	if holder == null:
+		holder = get_parent()
+	holder.add_child(puff)
+	puff.global_position = global_position + Vector2(0.0, -4.0)
+	puff.emitting = true
+	puff.finished.connect(puff.queue_free)
+
+
+## Squash, overshoot, settle: a paper-cut bounce on every mode change.
+func _play_mode_stretch() -> void:
+	if _stretch_tween != null:
+		_stretch_tween.kill()
+	_stretch_tween = create_tween()
+	_stretch_tween.tween_property(self, "_stretch", STRETCH_SQUASH, 0.07)
+	_stretch_tween.tween_property(self, "_stretch", STRETCH_OVERSHOOT, 0.09)
+	_stretch_tween.tween_property(self, "_stretch", Vector2.ONE, 0.13)
 
 
 func _draw() -> void:

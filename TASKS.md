@@ -97,7 +97,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/player/yeti.gd`, `scenes/world/footprint_layer.gd`
   - Do: hold E for `erase_time_s` with a progress ring. Moving cancels it. Prints within 72 px are cleared with a puff; emits `tracks_erased`.
   - Test: Stand on prints and hold E → the ring fills and the prints vanish. Release early → nothing is erased.
-- [ ] **T11 Shake camera and Yeti juice** · CHEAP
+- [x] **T11 Shake camera and Yeti juice** · CHEAP
   - Files: `scenes/fx/shake_camera.gd`, `scenes/fx/snow_puff.tscn`, `scenes/player/yeti.gd`, `scenes/game/game.tscn`
   - Test: F9 (debug builds only) → shake. Sprinting → snow puffs. Changing mode → squash-stretch tween.
 - [ ] **M1 PLAYTEST:** 3 minutes of free roaming. Do sneaking, hiding and erasing feel good? Note anything off in PLAN.md.

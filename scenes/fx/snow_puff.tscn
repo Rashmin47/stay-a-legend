@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[node name="SnowPuff" type="CPUParticles2D"]
+emitting = false
+amount = 12
+lifetime = 0.55
+one_shot = true
+explosiveness = 0.9
+lifetime_randomness = 0.3
+emission_shape = 3
+emission_rect_extents = Vector2(10, 4)
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, 70)
+initial_velocity_min = 18.0
+initial_velocity_max = 52.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color = Color(0.956863, 0.972549, 0.984314, 0.9)
