@@ -169,7 +169,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [ ] **M3 PLAYTEST:** Is "plant → spread → glow" readable without explanation?
 
 ## M4 A full day (MVP feature-complete)
-- [ ] **T28 RegionData, WaveData, Langtang data** · CHEAP ∥
+- [x] **T28 RegionData, WaveData, Langtang data** · CHEAP ∥
   - Files: `data/region_data.gd`, `data/wave_data.gd`, `content/regions/langtang.tres`
   - Test: check.sh passes. langtang.tres references langtang.tscn and 4 trekker waves.
 - [ ] **T29 Day controller and sun** · STRONG

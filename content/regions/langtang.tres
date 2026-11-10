@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="RegionData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://data/region_data.gd" id="1_region"]
+[ext_resource type="Script" path="res://data/wave_data.gd" id="2_wave"]
+[ext_resource type="Resource" path="res://content/visitors/trekker.tres" id="3_trekker"]
+[ext_resource type="PackedScene" path="res://scenes/regions/langtang.tscn" id="4_scene"]
+
+[sub_resource type="Gradient" id="Gradient_day"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(0.74902, 0.847059, 0.909804, 1, 0.956863, 0.972549, 0.984314, 1, 0.498039, 0.65098, 0.768628, 1, 0.105882, 0.164706, 0.254902, 1)
+
+[sub_resource type="Resource" id="WaveData_1"]
+script = ExtResource("2_wave")
+time_s = 30.0
+visitor = ExtResource("3_trekker")
+count = 1
+spacing_s = 6.0
+entrance = 0
+
+[sub_resource type="Resource" id="WaveData_2"]
+script = ExtResource("2_wave")
+time_s = 110.0
+visitor = ExtResource("3_trekker")
+count = 1
+spacing_s = 6.0
+entrance = 1
+
+[sub_resource type="Resource" id="WaveData_3"]
+script = ExtResource("2_wave")
+time_s = 200.0
+visitor = ExtResource("3_trekker")
+count = 1
+spacing_s = 6.0
+entrance = 2
+
+[sub_resource type="Resource" id="WaveData_4"]
+script = ExtResource("2_wave")
+time_s = 290.0
+visitor = ExtResource("3_trekker")
+count = 1
+spacing_s = 6.0
+entrance = 0
+
+[resource]
+script = ExtResource("1_region")
+id = &"langtang"
+name_key = &"region_langtang_name"
+days = 3
+scene = ExtResource("4_scene")
+waves = Array[WaveData]([SubResource("WaveData_1"), SubResource("WaveData_2"), SubResource("WaveData_3"), SubResource("WaveData_4")])
+legend_target_offset = 0.0
+day_tint = SubResource("Gradient_day")
+weather = &"snow"
+music_id = &"music_langtang"
