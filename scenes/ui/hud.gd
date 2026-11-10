@@ -9,6 +9,9 @@ const BAR_RADIUS: int = 9
 const BORDER_WIDTH: int = 2
 const ICON_GAP: float = 14.0
 const ICON_SIZE: float = 20.0
+const CLUE_ICON_RADIUS: float = 14.0
+const CLUE_ICON_LIFT: float = 44.0
+const HOWL_ARCS: int = 3
 const MODE_KEYS: Dictionary[int, StringName] = {
 	0: &"mode_walk",
 	1: &"mode_sneak",
@@ -16,10 +19,12 @@ const MODE_KEYS: Dictionary[int, StringName] = {
 }
 
 @onready var _mode_label: Label = $ModeLabel
+@onready var _clue_label: Label = $ClueLabel
 
 var _stamina: float = 1.0
 var _stamina_max: float = 1.0
 var _mode: int = 0
+var _clue: ClueData = null
 var _panel: StyleBoxFlat = null
 var _fill: StyleBoxFlat = null
 
@@ -35,6 +40,7 @@ func _ready() -> void:
 	_fill.set_corner_radius_all(BAR_RADIUS)
 	EventBus.stamina_changed.connect(_on_stamina_changed)
 	EventBus.move_mode_changed.connect(_on_move_mode_changed)
+	EventBus.clue_selected.connect(_on_clue_selected)
 	resized.connect(queue_redraw)
 	_set_mode_text()
 
@@ -46,6 +52,8 @@ func _draw() -> void:
 	if ratio > 0.0:
 		draw_style_box(_fill, Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)))
 	_draw_icon(bar)
+	if _clue != null:
+		_draw_clue_icon()
 
 
 ## A small paper mountain, so the bar reads as stamina without words.
@@ -72,5 +80,50 @@ func _on_move_mode_changed(mode: int) -> void:
 	_set_mode_text()
 
 
+func _on_clue_selected(data: ClueData) -> void:
+	_clue = data
+	_clue_label.text = tr(data.name_key)
+	queue_redraw()
+
+
 func _set_mode_text() -> void:
 	_mode_label.text = tr(MODE_KEYS.get(_mode, &"mode_walk"))
+
+
+## Placeholder clue icon above the stamina bar: a blob, a print or sound arcs (T22).
+func _draw_clue_icon() -> void:
+	var center: Vector2 = Vector2(BAR_MARGIN.x + CLUE_ICON_RADIUS,
+			size.y - BAR_MARGIN.y - BAR_SIZE.y - CLUE_ICON_LIFT)
+	var color: Color = _clue_color()
+	if _clue.id == &"howl":
+		for i: int in HOWL_ARCS:
+			var radius: float = CLUE_ICON_RADIUS * (0.4 + i * 0.3)
+			draw_arc(center, radius, -PI * 0.4, PI * 0.4, 12,
+					Color(color, 1.0 - i * 0.22), 2.5, true)
+	elif _clue.id == &"footprint":
+		draw_colored_polygon(_ellipse(center, CLUE_ICON_RADIUS * 0.6, CLUE_ICON_RADIUS), color)
+	else:
+		draw_circle(center, CLUE_ICON_RADIUS * 0.8, color)
+	draw_arc(center, CLUE_ICON_RADIUS + 3.0, 0.0, TAU, 28,
+			Color(Palette.NIGHT_BLUE, 0.55), 2.0, true)
+
+
+func _clue_color() -> Color:
+	if _clue == null:
+		return Palette.GLACIER_BLUE
+	match _clue.id:
+		&"fur":
+			return Palette.SNOW_WHITE
+		&"footprint":
+			return Palette.ICE_SHADOW
+		&"howl":
+			return Palette.MOUNTAIN_GOLD
+	return Palette.GLACIER_BLUE
+
+
+static func _ellipse(center: Vector2, radius_x: float, radius_y: float, count: int = 14) -> PackedVector2Array:
+	var points: PackedVector2Array = []
+	for i: int in count:
+		var angle: float = TAU * i / count
+		points.append(center + Vector2(cos(angle) * radius_x, sin(angle) * radius_y))
+	return points

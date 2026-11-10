@@ -144,7 +144,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [x] **T21 ClueData and 3 clues** · CHEAP ∥
   - Files: `data/clue_data.gd`, `content/clues/fur.tres`, `content/clues/footprint.tres`, `content/clues/howl.tres`
   - Test: Fur is blurry and low risk. Footprint is clear and high risk. Howl has `heard_radius_px` 300 and `proof_risk` 0.
-- [ ] **T22 Plant clue** · STRONG
+- [x] **T22 Plant clue** · STRONG
   - Files: `scenes/world/clue.tscn`, `scenes/world/clue.gd`, `scenes/player/yeti.gd`, `scenes/ui/hud.gd`
   - Test: Tab cycles the HUD clue icon. Q plants with a poof and stamina drops. Q during cooldown → "no" wobble. The clue fades at the end of its lifetime.
 - [x] **T23 RumorGraph logic and tests** · STRONG ∥
