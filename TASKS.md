@@ -94,7 +94,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [ ] **M1 PLAYTEST:** 3 minutes of free roaming. Do sneaking, hiding and erasing feel good? Note anything off in PLAN.md.
 
 ## M2 Being seen
-- [ ] **T12 VisitorData and Trekker** · CHEAP ∥
+- [x] **T12 VisitorData and Trekker** · CHEAP ∥
   - Files: `data/visitor_data.gd`, `content/visitors/trekker.tres`
   - Test: check.sh passes. trekker.tres uses the GD §9 numbers (220 px, 70°).
 - [ ] **T13 Trails and walking visitor** · STRONG

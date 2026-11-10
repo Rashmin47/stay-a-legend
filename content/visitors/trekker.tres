@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="VisitorData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/visitor_data.gd" id="1_visitor"]
+
+[resource]
+script = ExtResource("1_visitor")
+id = &"trekker"
+name_key = &"visitor_trekker_name"
+accent = Color(1, 0.701961, 0.278431, 1)
+speed = 90.0
+vision_range = 220.0
+vision_angle_deg = 70.0
+curiosity = 0.6
+rumor_power = 1.0
+proof_power = 0.6
+skepticism = 0.2
+notice_time_mult = 1.0
+startle = 0.7
+inspects_clues = false
+follows_tracks = false
+wanders_off_trail = false
+films_constantly = false
+ignores_cover = false
