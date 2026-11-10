@@ -19,6 +19,11 @@ const SNEAK_SQUASH: float = 1.0
 const HIDDEN_ALPHA: float = 0.5
 const HIDE_WOBBLE: float = 0.09
 
+## Erase tracks (T10): hold the key and stand still to brush the prints around the feet away.
+const ERASE_RING_RADIUS: float = 26.0
+const ERASE_RING_WIDTH: float = 4.0
+const ERASE_RING_POINTS: int = 32
+
 ## Idle frame; also used for walking and sprinting. Both set in yeti.tscn.
 @export var idle_texture: Texture2D
 @export var sneak_texture: Texture2D
@@ -35,6 +40,8 @@ var is_hidden: bool = false
 
 var _cover_count: int = 0
 var _hide_tween: Tween = null
+var _erase_progress: float = 0.0
+var _footprints: FootprintLayer = null
 
 var _shadow_points: PackedVector2Array = []
 var _body_base_scale: Vector2 = Vector2.ONE
@@ -49,6 +56,7 @@ func _ready() -> void:
 	_body_base_scale = _body.scale
 	_refresh_pose()
 	stamina = GameState.balance.stamina_max
+	_footprints = get_tree().get_first_node_in_group(FootprintLayer.GROUP) as FootprintLayer
 	# Deferred, so the HUD (added after the Yeti) has connected before the first signal.
 	_emit_stamina.call_deferred()
 
@@ -68,6 +76,7 @@ func _physics_process(delta: float) -> void:
 	var moved: float = global_position.distance_to(start)
 	_leave_tracks(moved, balance)
 	_update_stamina(delta, balance)
+	_update_erase(delta, input_dir, balance)
 	_update_visual(moved, balance)
 
 
@@ -130,6 +139,35 @@ func _play_hide_tween() -> void:
 
 func _emit_stamina() -> void:
 	EventBus.stamina_changed.emit(stamina, GameState.balance.stamina_max)
+
+
+## Holding erase fills a ring; any movement cancels it and restarts the timer (T10).
+func _update_erase(delta: float, input_dir: Vector2, balance: BalanceData) -> void:
+	if not Input.is_action_pressed(&"erase") or not input_dir.is_zero_approx():
+		_reset_erase()
+		return
+	var erase_time: float = maxf(GameState.get_stat(&"erase_time", balance.erase_time_s), 0.01)
+	_erase_progress = minf(_erase_progress + delta / erase_time, 1.0)
+	queue_redraw()
+	if _erase_progress >= 1.0:
+		_finish_erase(balance)
+
+
+func _reset_erase() -> void:
+	if _erase_progress <= 0.0:
+		return
+	_erase_progress = 0.0
+	queue_redraw()
+
+
+func _finish_erase(balance: BalanceData) -> void:
+	_erase_progress = 0.0
+	queue_redraw()
+	if _footprints == null:
+		return
+	var erased: int = _footprints.erase_in_radius(global_position, balance.erase_radius_px)
+	if erased > 0:
+		EventBus.tracks_erased.emit(erased, global_position)
 
 
 func _set_move_mode(mode: MoveMode) -> void:
@@ -200,6 +238,12 @@ func _update_visual(moved: float, balance: BalanceData) -> void:
 
 func _draw() -> void:
 	draw_colored_polygon(_shadow_points, Color(Palette.NIGHT_BLUE, 0.25))
+	if _erase_progress <= 0.0:
+		return
+	draw_arc(Vector2.ZERO, ERASE_RING_RADIUS, 0.0, TAU, ERASE_RING_POINTS,
+			Color(Palette.NIGHT_BLUE, 0.45), ERASE_RING_WIDTH, true)
+	draw_arc(Vector2.ZERO, ERASE_RING_RADIUS, -PI * 0.5, -PI * 0.5 + TAU * _erase_progress,
+			ERASE_RING_POINTS, Palette.MOUNTAIN_GOLD, ERASE_RING_WIDTH, true)
 
 
 static func _ellipse(center: Vector2, radius_x: float, radius_y: float, count: int) -> PackedVector2Array:

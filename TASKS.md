@@ -93,7 +93,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/world/cover.tscn`, `scenes/world/cover.gd`, `scenes/player/yeti.gd`, `scenes/regions/langtang.tscn`
   - Do: Area2D hide zone (layer Cover) plus an optional Occluder body. Yeti `hidden` flag, 50% alpha, `hide_changed`, 1.5x regen.
   - Test: Enter a rock → the Yeti fades with a wobble tween and stamina regenerates faster. Leave → back to normal.
-- [ ] **T10 Erase tracks** · CHEAP
+- [x] **T10 Erase tracks** · CHEAP
   - Files: `scenes/player/yeti.gd`, `scenes/world/footprint_layer.gd`
   - Do: hold E for `erase_time_s` with a progress ring. Moving cancels it. Prints within 72 px are cleared with a puff; emits `tracks_erased`.
   - Test: Stand on prints and hold E → the ring fills and the prints vanish. Release early → nothing is erased.
