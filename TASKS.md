@@ -176,7 +176,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
 - [ ] **T32 Stat system** · STRONG
   - Files: `scripts/core/stat.gd`, `autoload/game_state.gd`, `scenes/player/yeti.gd`, `scenes/world/footprint_layer.gd`
   - Test: A unit test in run_tests: a fake perk with ERASE_TIME x0.5 makes `get_stat` return 0.75. The game plays the same as before.
-- [ ] **T33 PerkData and 3 MVP perks** · CHEAP ∥
+- [x] **T33 PerkData and 3 MVP perks** · CHEAP ∥
   - Files: `data/perk_data.gd`, `content/perks/light_paws.tres`, `content/perks/long_lungs.tres`, `content/perks/snow_brush.tres`
   - Test: check.sh passes. Modifiers match P §4.5.
 - [ ] **T34 Perk select, next day, run end** · CHEAP

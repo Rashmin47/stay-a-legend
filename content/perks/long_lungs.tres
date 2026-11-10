@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PerkData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/perk_data.gd" id="1_perk"]
+
+[resource]
+script = ExtResource("1_perk")
+id = &"long_lungs"
+name_key = &"perk_long_lungs_name"
+desc_key = &"perk_long_lungs_desc"
+modifiers = Dictionary[StringName, float]({&"stamina_max_add": 40.0, &"stamina_regen": 1.3})
+flags = Array[StringName]([])
+max_stacks = 1
+unlocked_by_default = true
