@@ -114,7 +114,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/visitors/vision_cone.gd`, `scenes/visitors/visitor.gd`, `tests/test_vision.gd`
   - Do: P §4.1 visibility, exposure, cone visual and ?/! badge.
   - Test: Stand close in the cone → the bar fills in about 1 s. Step behind a rock → it drains. Sneaking fills it more slowly. The cone turns redder as notice rises.
-- [ ] **T15 Visitor states and photo** · STRONG
+- [x] **T15 Visitor states and photo** · STRONG
   - Files: `scenes/visitors/visitor.gd`
   - Do: P §4.1 FSM, wind-up, `photo_taken(caught)`, investigate give-up after 4 s.
   - Test: Get spotted → "?" and the visitor walks to you → "!" and a beep. Escape during the wind-up → "blurry" pop. Stay put → white flash.

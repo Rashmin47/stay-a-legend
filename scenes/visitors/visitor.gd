@@ -1,8 +1,11 @@
 class_name Visitor
 extends CharacterBody2D
 ## A visitor on the mountain (GD §6, PLAN.md §4.1). One script for every type: differences
-## come from VisitorData flags, not subclasses. States so far: WALK_TRAIL and LEAVE (T15 adds
-## the rest). Looks for the Yeti every scan_interval_s and fills `notice` (0..1).
+## come from VisitorData flags, not subclasses. Looks for the Yeti every scan_interval_s and
+## fills `notice` (0..1):
+##   WALK_TRAIL -(notice >= investigate_at)-> INVESTIGATE (walk to last sighting, give up after a while)
+##   any -(notice = 1)-> ALARMED (stop, face, photo_windup_s countdown ring) -> PHOTOGRAPH (re-check:
+##   caught or blurry) -> caught: LEAVE (ASSUMPTION: done, stops reacting) / blurry: WALK_TRAIL.
 ## Origin is at the feet. Call setup() before adding to the tree.
 
 enum State { WALK_TRAIL, INVESTIGATE, ALARMED, PHOTOGRAPH, LEAVE }
@@ -17,19 +20,38 @@ const NOTICE_BAR_Y: float = -84.0
 const NOTICE_BAR_SIZE: Vector2 = Vector2(40.0, 6.0)
 const BADGE_Y: float = -104.0
 const BADGE_RADIUS: float = 10.0
+## Feedback: wind-up jitter, photo flash, leaving cone dims.
+const WINDUP_JITTER_PX: float = 1.5
+const FLASH_Y: float = -50.0
+const CAUGHT_FLASH_RADIUS: float = 70.0
+const BLURRY_FLASH_RADIUS: float = 40.0
+const FLASH_FADE_S: float = 0.35
+const CAUGHT_SHAKE: float = 6.0
+const CAUGHT_SHAKE_S: float = 0.25
+const LEAVING_CONE_OPACITY_MULT: float = 0.35
 
 @export var data: VisitorData
 
 var state: State = State.WALK_TRAIL
 ## Last movement direction; the vision cone turns toward it.
 var facing: Vector2 = Vector2.RIGHT
-## 0..1. investigate_at shows "?", 1.0 shows "!" (states react in T15).
+## 0..1. investigate_at shows "?", 1.0 shows "!".
 var notice: float = 0.0
+## True after this visitor caught the Yeti on camera.
+var got_photo: bool = false
 
 var _target: Yeti
 ## Mirrors EventBus.hide_changed (emitted by the Yeti from T09).
 var _target_hidden: bool = false
+var _last_seen_pos: Vector2 = Vector2.ZERO
+var _investigate_target: Vector2 = Vector2.ZERO
+var _investigate_time: float = 0.0
 var _scan_timer: Timer
+## One-shot: wind-up (ALARMED) and the hold after the shutter (PHOTOGRAPH).
+var _state_timer: Timer
+var _flash_alpha: float = 0.0
+var _flash_radius: float = 0.0
+var _flash_color: Color = Palette.SNOW_WHITE
 var _trail: Trail
 var _waypoints: PackedVector2Array = []
 var _waypoint_index: int = 0
@@ -67,14 +89,23 @@ func _ready() -> void:
 	_scan_timer.autostart = true
 	_scan_timer.timeout.connect(_scan)
 	add_child(_scan_timer)
+	_state_timer = Timer.new()
+	_state_timer.one_shot = true
+	_state_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS  # The photo re-check raycasts.
+	_state_timer.timeout.connect(_on_state_timer)
+	add_child(_state_timer)
 	EventBus.visitor_spawned.emit(self)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_cone.rotation = lerp_angle(_cone.rotation, facing.angle(), GameState.balance.cone_turn_rate)
 	match state:
 		State.WALK_TRAIL:
 			_walk_trail()
+		State.INVESTIGATE:
+			_investigate_step(delta)
+		State.ALARMED:
+			_windup_step()
 		State.LEAVE:
 			_walk_out()
 
@@ -82,9 +113,24 @@ func _physics_process(_delta: float) -> void:
 func set_state(new_state: State) -> void:
 	if new_state == state:
 		return
+	var balance: BalanceData = GameState.balance
 	state = new_state
-	if state == State.LEAVE:
-		_leave_target = _nearest_trail_end()
+	_body.position.x = 0.0
+	match state:
+		State.INVESTIGATE:
+			_investigate_time = 0.0
+			_investigate_target = _clamped_target(_last_seen_pos, balance.investigate_max_px)
+			EventBus.visitor_noticed.emit(self, &"yeti", _last_seen_pos)
+		State.ALARMED:
+			velocity = Vector2.ZERO
+			_state_timer.start(balance.photo_windup_s)
+		State.PHOTOGRAPH:
+			_state_timer.start(balance.photo_hold_s)
+		State.LEAVE:
+			_leave_target = _nearest_trail_end()
+			_cone.opacity *= LEAVING_CONE_OPACITY_MULT
+			_cone.queue_redraw()
+	queue_redraw()
 	EventBus.visitor_state_changed.emit(self, state)
 
 
@@ -99,6 +145,74 @@ func _walk_trail() -> void:
 func _walk_out() -> void:
 	if _move_toward(_leave_target):
 		_despawn()
+
+
+## Walks toward the last sighting, then looks around until giving up.
+func _investigate_step(delta: float) -> void:
+	_investigate_time += delta
+	if _investigate_time >= GameState.balance.investigate_give_up_s:
+		set_state(State.WALK_TRAIL)
+		return
+	_move_toward(_investigate_target)
+
+
+## Stands still facing the last sighting; the jitter and ring show the countdown.
+func _windup_step() -> void:
+	var to_sighting: Vector2 = _last_seen_pos - global_position
+	if not to_sighting.is_zero_approx():
+		facing = to_sighting.normalized()
+	_body.position.x = sin(Time.get_ticks_msec() * 0.06) * WINDUP_JITTER_PX
+	queue_redraw()
+
+
+func _on_state_timer() -> void:
+	match state:
+		State.ALARMED:
+			_take_photo()
+		State.PHOTOGRAPH:
+			if got_photo:
+				set_state(State.LEAVE)
+			else:
+				notice = GameState.balance.notice_after_photo
+				_cone.notice = notice
+				set_state(State.WALK_TRAIL)
+
+
+## The shutter: the Yeti must STILL be visible right now to be caught.
+func _take_photo() -> void:
+	var caught: bool = _yeti_exposure(GameState.balance) > 0.0
+	got_photo = caught
+	if caught:
+		_flash(Palette.SNOW_WHITE, CAUGHT_FLASH_RADIUS)
+		EventBus.shake_requested.emit(CAUGHT_SHAKE, CAUGHT_SHAKE_S)
+	else:
+		_flash(Palette.GLACIER_BLUE, BLURRY_FLASH_RADIUS)
+		var wobble: Tween = create_tween()
+		wobble.tween_property(_body, "rotation", 0.15, 0.08)
+		wobble.tween_property(_body, "rotation", -0.15, 0.12)
+		wobble.tween_property(_body, "rotation", 0.0, 0.08)
+	set_state(State.PHOTOGRAPH)
+	EventBus.photo_taken.emit(self, caught, _target.global_position if caught else _last_seen_pos)
+
+
+func _flash(color: Color, radius: float) -> void:
+	_flash_color = color
+	_flash_radius = radius
+	var tween: Tween = create_tween()
+	tween.tween_method(_set_flash_alpha, 1.0, 0.0, FLASH_FADE_S)
+
+
+func _set_flash_alpha(value: float) -> void:
+	_flash_alpha = value
+	queue_redraw()
+
+
+## Limits how far an investigation can pull a visitor off its trail.
+func _clamped_target(point: Vector2, max_distance: float) -> Vector2:
+	var offset: Vector2 = point - global_position
+	if offset.length() <= max_distance:
+		return point
+	return global_position + offset.normalized() * max_distance
 
 
 ## Moves at data.speed; returns true once within ARRIVE_DISTANCE of `target`.
@@ -117,13 +231,30 @@ func _move_toward(target: Vector2) -> bool:
 
 ## Looks for the Yeti and updates `notice`. Runs on the scan timer.
 func _scan() -> void:
+	if state == State.ALARMED or state == State.PHOTOGRAPH:
+		return  # Committed to the photo; the shutter does its own check.
 	var balance: BalanceData = GameState.balance
 	var old_notice: float = notice
-	notice = VisionCone.notice_step(notice, _yeti_exposure(balance), balance.scan_interval_s,
+	var seen_exposure: float = 0.0 if state == State.LEAVE else _yeti_exposure(balance)
+	if seen_exposure > 0.0:
+		_last_seen_pos = _target.global_position
+	notice = VisionCone.notice_step(notice, seen_exposure, balance.scan_interval_s,
 			balance.notice_time_s * data.notice_time_mult, balance.notice_decay_per_s)
 	_cone.notice = notice
 	if not is_equal_approx(old_notice, notice):
 		queue_redraw()
+	_react_to_notice(seen_exposure > 0.0, balance)
+
+
+func _react_to_notice(seen_now: bool, balance: BalanceData) -> void:
+	match state:
+		State.WALK_TRAIL, State.INVESTIGATE:
+			if notice >= 1.0:
+				set_state(State.ALARMED)
+			elif state == State.WALK_TRAIL and notice >= balance.investigate_at:
+				set_state(State.INVESTIGATE)
+			elif state == State.INVESTIGATE and seen_now:
+				_investigate_target = _clamped_target(_last_seen_pos, balance.investigate_max_px)
 
 
 ## Exposure per second if the Yeti is visible right now, else 0.
@@ -170,6 +301,7 @@ func _despawn() -> void:
 	_leaving = true
 	set_physics_process(false)
 	_scan_timer.stop()
+	_state_timer.stop()
 	EventBus.visitor_left.emit(self)
 	var tween: Tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, DESPAWN_FADE_S)
@@ -187,12 +319,26 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, SHADOW_SIZE / SHADOW_SIZE.x)
 	draw_circle(Vector2.ZERO, SHADOW_SIZE.x, Color(Palette.NIGHT_BLUE, 0.25))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	if _flash_alpha > 0.0:
+		draw_circle(Vector2(0.0, FLASH_Y), _flash_radius * (1.5 - _flash_alpha * 0.5), Color(_flash_color, _flash_alpha * 0.8))
+	if state == State.LEAVE:
+		return  # Done reacting: no bar, no badge.
 	if notice > 0.01:
 		_draw_notice_bar()
-	if notice >= 1.0:
+	if notice >= 1.0 or state == State.ALARMED or state == State.PHOTOGRAPH:
 		_draw_badge(true)
+		if state == State.ALARMED:
+			_draw_windup_ring()
 	elif notice >= GameState.balance.investigate_at:
 		_draw_badge(false)
+
+
+## Countdown to the shutter around the "!" badge: escape before it closes.
+func _draw_windup_ring() -> void:
+	var progress: float = 1.0 - _state_timer.time_left / _state_timer.wait_time
+	var start: float = -PI * 0.5
+	draw_arc(Vector2(0.0, BADGE_Y), BADGE_RADIUS + 4.0, start, start + TAU * progress, 24,
+			Palette.PRAYER_FLAG_RED, 3.0, true)
 
 
 func _draw_notice_bar() -> void:

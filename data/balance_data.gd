@@ -35,6 +35,13 @@ extends Resource
 @export var notice_decay_per_s: float = 0.5
 @export_range(0.0, 1.0) var investigate_at: float = 0.35
 @export var photo_windup_s: float = 0.5
+## How long the visitor holds the camera after the shutter, so the result reads.
+@export var photo_hold_s: float = 0.5
+## Notice left after a blurry (missed) photo.
+@export_range(0.0, 1.0) var notice_after_photo: float = 0.5
+## Investigate walks at most this far toward the last sighting (PLAN.md risk R4).
+@export var investigate_max_px: float = 300.0
+@export var investigate_give_up_s: float = 4.0
 @export var close_detect_px: float = 48.0
 ## How often visitors look (PLAN.md §4.1: a timer, not every frame).
 @export var scan_interval_s: float = 0.1
