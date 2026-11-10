@@ -23,6 +23,8 @@ const SNEAK_SQUASH: float = 1.0
 
 var move_mode: MoveMode = MoveMode.WALK
 var facing: Vector2 = Vector2.DOWN
+## Sprint fuel (GD §9): drains while sprinting, refills whenever the Yeti is not sprinting.
+var stamina: float = 0.0
 
 var _shadow_points: PackedVector2Array = []
 var _body_base_scale: Vector2 = Vector2.ONE
@@ -36,6 +38,9 @@ func _ready() -> void:
 	_shadow_points = _ellipse(Vector2.ZERO, SHADOW_HALF_WIDTH, SHADOW_HALF_HEIGHT, SHADOW_POINTS)
 	_body_base_scale = _body.scale
 	_refresh_pose()
+	stamina = GameState.balance.stamina_max
+	# Deferred, so the HUD (added after the Yeti) has connected before the first signal.
+	_emit_stamina.call_deferred()
 
 
 func _physics_process(delta: float) -> void:
@@ -52,15 +57,34 @@ func _physics_process(delta: float) -> void:
 		facing = input_dir.normalized()
 	var moved: float = global_position.distance_to(start)
 	_leave_tracks(moved, balance)
+	_update_stamina(delta, balance)
 	_update_visual(moved, balance)
 
 
 func _pick_mode(input_dir: Vector2) -> MoveMode:
 	if Input.is_action_pressed(&"sneak"):
 		return MoveMode.SNEAK
-	if Input.is_action_pressed(&"sprint") and not input_dir.is_zero_approx():
+	if Input.is_action_pressed(&"sprint") and stamina > 0.0 and not input_dir.is_zero_approx():
 		return MoveMode.SPRINT
 	return MoveMode.WALK
+
+
+## Sprinting burns stamina; walking, sneaking and standing all refill it (GD §9).
+## Hitting zero drops the Yeti back to walking on the next frame.
+func _update_stamina(delta: float, balance: BalanceData) -> void:
+	if move_mode == MoveMode.SPRINT:
+		stamina -= balance.sprint_cost_per_s * delta
+	else:
+		stamina += balance.stamina_regen_per_s * delta
+	var clamped: float = clampf(stamina, 0.0, balance.stamina_max)
+	if is_equal_approx(clamped, stamina):
+		return
+	stamina = clamped
+	_emit_stamina()
+
+
+func _emit_stamina() -> void:
+	EventBus.stamina_changed.emit(stamina, GameState.balance.stamina_max)
 
 
 func _set_move_mode(mode: MoveMode) -> void:

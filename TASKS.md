@@ -81,7 +81,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/regions/region.gd`, `scenes/regions/langtang.tscn`, `scenes/game/game.gd`
   - Do: 2560x1440 snow ground, boundary walls, camera limits from region bounds, and `Entrances`, `Trails`, `Villages`, `Covers` holder nodes.
   - Test: Walk to every edge → you are blocked and the camera stops at the border.
-- [ ] **T07 Stamina and HUD v1** · CHEAP
+- [x] **T07 Stamina and HUD v1** · CHEAP
   - Files: `scenes/player/yeti.gd`, `scenes/ui/hud.tscn`, `scenes/ui/hud.gd`, `localization/strings.csv`
   - Do: GD §9 stamina rules and `stamina_changed`. Glacier Blue bar with an icon shape. All HUD text through `tr()`.
   - Test: Hold Space 5 s → the bar empties and sprint stops. Stand still → it refills in about 7 s.
