@@ -36,6 +36,15 @@ extends Resource
 @export_range(0.0, 1.0) var investigate_at: float = 0.35
 @export var photo_windup_s: float = 0.5
 @export var close_detect_px: float = 48.0
+## How often visitors look (PLAN.md §4.1: a timer, not every frame).
+@export var scan_interval_s: float = 0.1
+## Exposure per second of sight: `exposure_near` at point blank, `exposure_far` at max range.
+@export var exposure_near: float = 1.6
+@export var exposure_far: float = 0.6
+@export var exposure_sneak_mult: float = 0.6
+@export var exposure_sprint_mult: float = 1.4
+## How quickly the cone turns to a new direction (0..1 per physics frame).
+@export_range(0.0, 1.0) var cone_turn_rate: float = 0.12
 
 @export_group("Proof and Legend")
 @export var proof_per_sighting: float = 25.0

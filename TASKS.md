@@ -110,7 +110,7 @@ Merge opencode's branch into main after each green `check.sh`: `git merge openco
   - Files: `scenes/world/trail.gd`, `scenes/visitors/visitor.tscn`, `scenes/visitors/visitor.gd`, `scenes/regions/langtang.tscn`
   - Do: Path2D trail, `WALK_TRAIL` and `LEAVE` states. F2 (debug) spawns a trekker on trail 0.
   - Test: F2 → an orange placeholder walks the trail and despawns at the exit.
-- [ ] **T14 Vision cone and notice bar** · STRONG
+- [x] **T14 Vision cone and notice bar** · STRONG
   - Files: `scenes/visitors/vision_cone.gd`, `scenes/visitors/visitor.gd`, `tests/test_vision.gd`
   - Do: P §4.1 visibility, exposure, cone visual and ?/! badge.
   - Test: Stand close in the cone → the bar fills in about 1 s. Step behind a rock → it drains. Sneaking fills it more slowly. The cone turns redder as notice rises.

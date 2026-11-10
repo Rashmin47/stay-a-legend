@@ -34,7 +34,7 @@ func spawn_visitor(visitor_data: VisitorData, trail_index: int = 0) -> Visitor:
 		push_error("Game: region has no trail %d" % trail_index)
 		return null
 	var visitor: Visitor = VISITOR_SCENE.instantiate() as Visitor
-	visitor.setup(trails[trail_index] as Trail, visitor_data)
+	visitor.setup(trails[trail_index] as Trail, visitor_data, _yeti)
 	_visitors.add_child(visitor)
 	return visitor
 
