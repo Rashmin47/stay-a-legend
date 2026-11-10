@@ -1,17 +1,19 @@
 class_name BalanceData
 extends Resource
-## Every tunable number for a run (PLAN.md §3.1). Tune values here, never in scene scripts.
-## Read through GameState.get_stat() so perks can modify them; never cache across days.
+## Global tuning numbers (GD §9, PLAN.md §3.1). One instance:
+## res://content/balance/default_balance.tres, reached via GameState.balance.
 
 @export_group("Day")
 @export var day_length_s: float = 360.0
 @export_range(0.0, 1.0) var dusk_at: float = 0.6
 @export_range(0.0, 1.0) var night_at: float = 0.85
 
-@export_group("Movement")
+@export_group("Yeti movement")
 @export var walk_speed: float = 160.0
 @export var sneak_speed: float = 80.0
 @export var sprint_speed: float = 280.0
+## Pixels per second squared, for both speeding up and slowing down.
+@export var acceleration: float = 1400.0
 
 @export_group("Stamina")
 @export var stamina_max: float = 100.0
@@ -21,12 +23,9 @@ extends Resource
 
 @export_group("Tracks")
 @export var stride_px: float = 28.0
-## Print depth by movement mode: sneak, walk, sprint.
-@export var track_depth: Dictionary[StringName, float] = {
-	&"sneak": 0.3,
-	&"walk": 0.6,
-	&"sprint": 1.0,
-}
+@export_range(0.0, 1.0) var track_depth_sneak: float = 0.3
+@export_range(0.0, 1.0) var track_depth_walk: float = 0.6
+@export_range(0.0, 1.0) var track_depth_sprint: float = 1.0
 @export var track_lifetime_s: float = 30.0
 @export var erase_time_s: float = 1.5
 @export var erase_radius_px: float = 72.0
@@ -62,6 +61,6 @@ extends Resource
 @export var spook_radius_px: float = 180.0
 @export var sprint_noise_px: float = 160.0
 
-@export_group("Carry-over")
-@export var carry_belief: float = 0.8
-@export var carry_proof: float = 0.5
+@export_group("Carry-over between days")
+@export_range(0.0, 1.0) var carry_belief: float = 0.8
+@export_range(0.0, 1.0) var carry_proof: float = 0.5

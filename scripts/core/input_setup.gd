@@ -1,46 +1,47 @@
 class_name InputSetup
 extends RefCounted
-## Registers every input action in code (GD §4). The Input Map stays empty in project.godot
-## so the actions work identically on desktop, Android and Web.
-## Called once from main.gd; safe to call again.
+## Registers every gameplay input action in code (PLAN.md §4.6), so remapping (T56)
+## and touch controls (T58) never need hand-edits to project.godot.
+## Called once from GameState._ready(). Debug keys (F2, F3, F9) are not actions.
 
-const MOVE_UP: StringName = &"move_up"
-const MOVE_DOWN: StringName = &"move_down"
-const MOVE_LEFT: StringName = &"move_left"
-const MOVE_RIGHT: StringName = &"move_right"
-const SNEAK: StringName = &"sneak"
-const SPRINT: StringName = &"sprint"
-const ERASE: StringName = &"erase"
-const PLANT_CLUE: StringName = &"plant_clue"
-const CYCLE_CLUE: StringName = &"cycle_clue"
-const SPOOK: StringName = &"spook"
-const PAUSE: StringName = &"pause"
+const MOVE_DEADZONE: float = 0.2
 
-## Action name -> keys. Physical key codes, so WASD keeps its place on any layout.
-const BINDINGS: Dictionary[StringName, Array] = {
-	MOVE_UP: [KEY_W, KEY_UP],
-	MOVE_DOWN: [KEY_S, KEY_DOWN],
-	MOVE_LEFT: [KEY_A, KEY_LEFT],
-	MOVE_RIGHT: [KEY_D, KEY_RIGHT],
-	SNEAK: [KEY_SHIFT],
-	SPRINT: [KEY_SPACE],
-	ERASE: [KEY_E],
-	PLANT_CLUE: [KEY_Q],
-	CYCLE_CLUE: [KEY_TAB],
-	SPOOK: [KEY_R],
-	PAUSE: [KEY_ESCAPE],
+## action -> keyboard keys
+const KEYS: Dictionary[StringName, Array] = {
+	&"move_up": [KEY_W, KEY_UP],
+	&"move_down": [KEY_S, KEY_DOWN],
+	&"move_left": [KEY_A, KEY_LEFT],
+	&"move_right": [KEY_D, KEY_RIGHT],
+	&"sneak": [KEY_SHIFT],
+	&"sprint": [KEY_SPACE],
+	&"erase": [KEY_E],
+	&"plant_clue": [KEY_Q],
+	&"cycle_clue": [KEY_TAB],
+	&"spook": [KEY_R],
+	&"pause": [KEY_ESCAPE],
+}
+
+## move action -> [joypad axis, direction]
+const STICK: Dictionary[StringName, Array] = {
+	&"move_up": [JOY_AXIS_LEFT_Y, -1.0],
+	&"move_down": [JOY_AXIS_LEFT_Y, 1.0],
+	&"move_left": [JOY_AXIS_LEFT_X, -1.0],
+	&"move_right": [JOY_AXIS_LEFT_X, 1.0],
 }
 
 
-## Adds the default bindings and returns how many actions now exist.
-static func register_defaults() -> int:
-	for action: StringName in BINDINGS:
-		if not InputMap.has_action(action):
-			InputMap.add_action(action)
-		for keycode: Key in BINDINGS[action]:
-			var event := InputEventKey.new()
-			event.physical_keycode = keycode
-			if not InputMap.action_has_event(action, event):
-				InputMap.action_add_event(action, event)
-	print_verbose("InputSetup: %d actions" % BINDINGS.size())
-	return BINDINGS.size()
+static func ensure_actions() -> void:
+	for action: StringName in KEYS:
+		if InputMap.has_action(action):
+			continue
+		InputMap.add_action(action, MOVE_DEADZONE)
+		for keycode: int in KEYS[action]:
+			var key_event: InputEventKey = InputEventKey.new()
+			key_event.physical_keycode = keycode as Key
+			InputMap.action_add_event(action, key_event)
+		if STICK.has(action):
+			var motion: InputEventJoypadMotion = InputEventJoypadMotion.new()
+			motion.axis = STICK[action][0] as JoyAxis
+			motion.axis_value = STICK[action][1]
+			InputMap.action_add_event(action, motion)
+	print_verbose("InputSetup: %d actions" % KEYS.size())
