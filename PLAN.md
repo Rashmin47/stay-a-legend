@@ -17,7 +17,7 @@ Planning assumptions: solo dev plus AI agents, no hard deadline, desktop (macOS)
 | A7 | **Extra Resource classes:** `BalanceData` (global tuning numbers, GD §9) and `WaveData` (sub-resource of `RegionData`). Villages are nodes with `@export` fields, not Resources. | GD §9 says "keep all in Resources" |
 | A8 | **Movement:** visitors follow `Path2D` trails and walk straight to points of interest. `NavigationAgent2D` is added only if they get stuck (risk R4). Ground is a hand-placed paper layout, not a TileMap. | Simplest working version first |
 | A9 | **Fonts:** Baloo 2 (headings, rounded) and Mukta (body). Both are OFL-licensed and support Devanagari. | AS §7 |
-| A10 | **Art delivery:** source PNGs at 2x the in-game size, displayed at scale 0.5. Code draws placeholder shapes until a file exists at the agreed path, so you can drop art in without code changes. | Stays sharp on 1440p and Android screens |
+| A10 | **Art delivery:** made per `ART_PROMPTS.md`. Raw originals live in `../stay-a-legend-art_source/`. `tools/cutout.py` produces 2x-height PNGs, displayed at scale 0.5. A missing asset gets a placeholder PNG at its final path (CLAUDE.md), so final art replaces it with no code changes. `assets/ASSETS.md` is the manifest. | Sharp on 1440p and Android screens; small files for Web |
 
 ## 1. Milestones (dependency order, each ends in a playtest)
 
@@ -46,7 +46,7 @@ res://
   autoload/        event_bus.gd  game_state.gd  rumor_system.gd  audio_manager.gd
   data/            balance_data.gd visitor_data.gd clue_data.gd perk_data.gd region_data.gd wave_data.gd
   content/         balance/default_balance.tres  visitors/*.tres  clues/*.tres  perks/*.tres  regions/*.tres
-  scripts/core/    palette.gd (Palette)  stat.gd (Stat keys)  input_setup.gd  art.gd (texture-or-placeholder)
+  scripts/core/    palette.gd (Palette)  stat.gd (Stat keys)  input_setup.gd
   scripts/rumor/   rumor_graph.gd (pure logic, unit-tested)
   scenes/main/     main.tscn/.gd           screen router: menu ↔ game ↔ game over
   scenes/game/     game.tscn/.gd  day_controller.gd  visitor_spawner.gd  tutorial.gd
@@ -58,7 +58,7 @@ res://
                    settings region_intro touch_controls debug_overlay   (.tscn + .gd each)
   scenes/fx/       shake_camera.gd snow_puff.tscn snow_particles.tscn paper_grain.tscn horizon_parallax.tscn
   shaders/         paper_grain.gdshader  thermal.gdshader (stretch)
-  assets/art/{characters,visitors,props,backgrounds,ui,vfx}  assets/audio/{music,sfx,amb}  assets/fonts/
+  assets/ASSETS.md (manifest)  SOURCES.md  art/{characters,visitors,props,tiles,clues,backgrounds,ui,_refs}  audio/{music,sfx,amb}  fonts/
   localization/    strings.csv (keys, en, ne)
   tests/           run_tests.gd  test_*.gd
 tools/check.sh     headless import + run + tests; non-zero exit on any ERROR/WARNING
@@ -173,7 +173,7 @@ tools/check.sh     headless import + run + tests; non-zero exit on any ERROR/WAR
 - **MVP perks:** Light Paws (`TRACK_DEPTH` x0.5), Long Lungs (`STAMINA_MAX_add` +40, `STAMINA_REGEN` x1.3), Snow Brush (`ERASE_TIME` x0.5).
 
 ### 4.6 Supporting rules
-- **Placeholders:** `Art.texture_or_null("res://assets/art/…")`. When it returns null, the node draws Palette shapes. Audio uses the same pattern: a missing file is silent.
+- **Placeholders:** sprites always load the path listed in `assets/ASSETS.md`. For a missing asset, create a placeholder PNG with `tools/placeholder.py`. Audio: a missing file is silent.
 - **Text:** all UI text goes through `tr("KEY")` from the first HUD task on. `strings.csv` has an empty `ne` column until M9.
 - **Input:** actions are registered in code (`InputSetup.ensure_actions()`), so remapping and saving work later without hand-editing project.godot.
 - **Pause:** `get_tree().paused`. UI and router nodes use `PROCESS_MODE_ALWAYS`.
