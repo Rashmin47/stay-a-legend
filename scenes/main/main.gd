@@ -6,4 +6,5 @@ extends Node2D
 
 
 func _ready() -> void:
+	InputSetup.register_defaults()
 	_background.color = Palette.NIGHT_BLUE

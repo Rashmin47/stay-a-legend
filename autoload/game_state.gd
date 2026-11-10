@@ -4,6 +4,10 @@ extends Node
 
 const PROOF_MAX: float = 100.0  # Design range (GD §2), not a tuning value.
 const LEGEND_MAX: float = 100.0
+const BALANCE_PATH: String = "res://content/balance/default_balance.tres"
+
+## Tuning numbers (T04). Read every value through get_stat().
+var balance: BalanceData = null
 
 var day: int = 1
 var region_index: int = 0
@@ -19,6 +23,8 @@ var day_stats: Dictionary = {}
 
 
 func _ready() -> void:
+	balance = load(BALANCE_PATH) as BalanceData
+	assert(balance != null, "GameState: missing %s" % BALANCE_PATH)
 	EventBus.legend_changed.connect(_on_legend_changed)
 	start_run()
 
