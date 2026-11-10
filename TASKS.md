@@ -20,7 +20,7 @@ Design refs: `GD §n` = GAME_DESIGN.md, `AS §n` = ART_STYLE.md, `P §n` = PLAN.
 4. **Cross-review** after each STRONG task: ask opencode to "review the last commit against CLAUDE.md rules; list problems only". At each milestone end, run `/code-review` in Claude Code.
 5. **Pull data tasks forward:** T12, T21, T23, T28, T33 do not depend on gameplay code. opencode can do them during M1 while Claude does the critical path.
 
-Acceptance format: "Run (F5), do X, expect Y". Every task also requires `tools/check.sh` to exit 0.
+Acceptance format: "Run (⌘B), do X, expect Y". On a Mac: ⌘B runs the project (F5 is Windows/Linux); debug keys F2, F3, F4, F9 need **fn** on a MacBook. Every task also requires `tools/check.sh` to exit 0.
 
 ## Lanes (who does what, in order)
 
